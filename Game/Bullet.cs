@@ -23,10 +23,7 @@ namespace Sprack
         private double currentSpeed;
         public Single rotation;
         public Vector2 rotationOrigin = new Vector2(0, 1);
-        public Rectangle bulletBox = new Rectangle();
-        public SpriteEffects effect = SpriteEffects.None; //Does nothing. In order to be able to draw things that are rotated you must use a version
-                                                          //of the draw method that requires some uneccesary arguments(I think?), i've just left them blank.
-        public float depth = 0.0f;                        //Also does nothing.
+        public Rectangle bulletBox = new Rectangle();                     
         private enum State { sleep, woke}
         State Current = State.sleep;
         public void Behaviour() 

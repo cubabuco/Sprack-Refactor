@@ -16,30 +16,33 @@ namespace Sprack
     public class Ship
     {
         public Ship()
-        {           
-            Shipstate = state.waiting;
-            for (int i = 0; i < 30; i++) 
+        {
+            _Shipstate = state.waiting;
+            for (int i = 0; i < 30; i++)
             {
                 Bullet bullet = new Bullet();
-                shipBullets[i] = bullet;
+                _shipBullets[i] = bullet;
             }
-            effect = SpriteEffects.None;
-            this.rotationOrigin = new Vector2(4, 4);
+            //for (int i = 0; i < 50; i++) 
+            //{
+            //    ThrustParticle thrustParticle = new ThrustParticle();
+            //    thrustParticles[i] = thrustParticle;
+            //}
+            this._rotationOrigin = new Vector2(4, 4);
         }
-        private double X = 400;
-        private double Y = 300;
-        public Bullet[] shipBullets = new Bullet[30];
-        public ThrustParticle[] thrustParticles = new ThrustParticle[50];
-        private int nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array
-        private int nextThustIndex = 0;                 //Keeps track of which thrustparticle to fire next from thrustParticles
+        private double _x = 400;
+        private double _y = 300;
+        public Bullet[] _shipBullets = new Bullet[30];
+        public List<ThrustParticle> _thrustParticles = new List<ThrustParticle>();
+        private int _nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array
+        private int _localTick;
+        private int _bulletTick;
         enum state {dead, alive, waiting};
-        state Shipstate;
-        public Single rotation = 0.0f;
-        private Single oldRotation = 0.0f;
-        public float depth = 0.0f;
-        public Vector2 rotationOrigin;
-        public SpriteEffects effect;
-        public Rectangle shipBox;
+        state _Shipstate;
+        public Single _rotation = 0.0f;
+        private Single _oldRotation = 0.0f;       
+        public Vector2 _rotationOrigin;       
+        public Rectangle _shipBox;
         public Sprack.Custom custom = new Sprack.Custom();
         private double magnitude;
         private double xVector;
@@ -50,24 +53,30 @@ namespace Sprack
         private double spaceRecistance = 0.35f;
         public void CheckUserInput() 
         {
-            if (rotation >= 6.3f)
+            _localTick++;
+            if (_rotation >= 6.3f)
             {
-                rotation = 0.0f;
+                _rotation = 0.0f;
             }
+
             if (Keyboard.GetState().IsKeyDown(Keys.D)) 
             {                
-                rotation += 0.05f;
+                _rotation += 0.05f;
             }
             else if (Keyboard.GetState().IsKeyDown(Keys.A)) 
             {
                 
-                rotation -= 0.05f;
+                _rotation -= 0.05f;
             }
+
             if (Keyboard.GetState().IsKeyDown(Keys.W) && speed != 7.0f ) 
             {
-                oldRotation = rotation;
+                _oldRotation = _rotation;
                 speed += 0.15f;               
                 Move();
+                ThrustParticle thrustParticle = new ThrustParticle();
+                _thrustParticles.Add(thrustParticle);
+                thrustParticle.Spawn(_x, _y);
             }
             else if (Keyboard.GetState().IsKeyDown(Keys.W) == false) 
             {
@@ -75,51 +84,52 @@ namespace Sprack
                 if (speed > 1.5f) 
                 {   
                     speed -= spaceRecistance;
-                }  
+                }
             }
-            if (Keyboard.GetState().IsKeyDown(Keys.Space)) 
+            if (Keyboard.GetState().IsKeyDown(Keys.Space) && _bulletTick + 25 < _localTick) 
             {
+                _bulletTick = _localTick;
                 Shoot();
             }
         }
         public void CheckCollision()
         {
-            shipBox = new Rectangle(Convert.ToInt32(X), Convert.ToInt32(Y), 32, 32);
+            _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
         }
         private void Drift() 
         {
-            xVector = Math.Sin(oldRotation);
-            yVector = Math.Cos(oldRotation);
+            xVector = Math.Sin(_oldRotation);
+            yVector = Math.Cos(_oldRotation);
             magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
             unitVectorX = xVector / magnitude;
             unitVectorY = yVector / magnitude;
-            X = X + (unitVectorX * speed);
-            Y = Y - (unitVectorY * speed);
+            _x = _x + (unitVectorX * speed);
+            _y = _y - (unitVectorY * speed);
         }
         private void Move() 
         {
-            xVector = Math.Sin(rotation);
-            yVector = Math.Cos(rotation);
+            xVector = Math.Sin(_rotation);
+            yVector = Math.Cos(_rotation);
             magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
             unitVectorX = xVector / magnitude;
             unitVectorY = yVector / magnitude;
-            X = X + (unitVectorX * speed);
-            Y = Y - (unitVectorY * speed);
-            if (nextThustIndex == thrustParticles.Length) 
+            _x = _x + (unitVectorX * speed);
+            _y = _y - (unitVectorY * speed);
+            if (_thrustParticles.Count == 50) 
             {
-                nextThustIndex = 0;
+                _thrustParticles.RemoveAt(0);
             }
-            thrustParticles[nextThustIndex].Spawn(ref X, ref Y);
+            //thrustParticles[nextThustIndex].Spawn(X, Y);
 
         }
         private void Shoot() 
         {
-            if (nextBulletIndex == shipBullets.Length) 
+            if (_nextBulletIndex == _shipBullets.Length) 
             {
-                nextBulletIndex = 0;
+                _nextBulletIndex = 0;
             }
-            shipBullets[nextBulletIndex].Shoot(ref rotation, ref speed, ref X, ref Y);
-            nextBulletIndex++;
+            _shipBullets[_nextBulletIndex].Shoot(ref _rotation, ref speed, ref _x, ref _y);
+            _nextBulletIndex++;
         }
 
     }

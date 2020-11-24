@@ -7,37 +7,41 @@ namespace Sprack
 {
     public class Particle
     {
-        double X;
-        double Y;
-        public Rectangle rectangleBox;       
-        public int lifeSpan;         //The max amount of ticks the particle is allowed to stay on screen for.
-        private int currentLifeSpan; //In order for the particle to dissapear it keeps track of the amount of ticks when it is on the screen.
-        public bool spin;
-        public Single rotationSpeed;
-        public Single rotation;
-        public Vector2 rotationOrigin;
-        public void Spawn(ref double spawnX, ref double spawnY) 
+        public double _x;
+        public double _y;
+//        private Rectangle _rectangleBox;       
+        public int _lifeSpan;         //The max amount of ticks the particle is allowed to stay on screen for.
+        private int _currentLifeSpan; //In order for the particle to dissapear it keeps track of the amount of ticks when it is on the screen.
+        public bool _spin;
+        public Single _rotationSpeed;
+        public Single _rotation;
+        public Vector2 _rotationOrigin;
+
+        public void Spawn(double x, double y) 
         {
-            X = spawnX;
-            Y = spawnY;
+            _x = x;
+            _y = y;
         }
         public void Behaviour() 
         {
-            currentLifeSpan++;
-            if (spin) 
+            _currentLifeSpan++;
+            
+            if (_spin) 
             {
-                rotation += rotationSpeed;
+                _rotation += _rotationSpeed;
             }
-            if (currentLifeSpan == lifeSpan) 
+            if (_currentLifeSpan == _lifeSpan) 
             {
                 Reset();
             }
         }
+
         private void Reset() 
         {
-            X = 0;
-            Y = -1000;
+            _x = 0;
+            _y = -1000;
         }
-        
-    }   
+
+
+    }
 }
