@@ -22,7 +22,7 @@ namespace Sprack
         {
             base._spin = true;
             base._rotationOrigin = new Vector2(1, 1);
-            base._lifeSpan = 10;
+            base._lifeSpan = 15;
             base._rotationSpeed = 0.1f;        
         }
     }

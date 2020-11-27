@@ -25,7 +25,6 @@ namespace Sprack
         public void Behaviour() 
         {
             _currentLifeSpan++;
-            
             if (_spin) 
             {
                 _rotation += _rotationSpeed;
@@ -35,7 +34,6 @@ namespace Sprack
                 Reset();
             }
         }
-
         private void Reset() 
         {
             _x = 0;

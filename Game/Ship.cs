@@ -91,6 +91,7 @@ namespace Sprack
                 _bulletTick = _localTick;
                 Shoot();
             }
+            CheckCollision();
         }
         public void CheckCollision()
         {

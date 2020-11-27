@@ -56,7 +56,7 @@ namespace Sprack
             if (!paused) 
             {
                 ship.CheckUserInput();
-                ship.CheckCollision();
+                
                 foreach (Bullet bullet in ship._shipBullets)
                 {
                     bullet.Behaviour();
