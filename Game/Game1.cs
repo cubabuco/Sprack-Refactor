@@ -78,7 +78,7 @@ namespace Sprack
             }
             foreach (Bullet bullet in ship._shipBullets)
             {
-                _spriteBatch.Draw(MainSpritesheet, bullet.bulletBox, bulletRectangle, Color.White, bullet.rotation, bullet.rotationOrigin, effect, depth);
+                _spriteBatch.Draw(MainSpritesheet, bullet._bulletBox, bulletRectangle, Color.White, bullet._rotation, bullet._rotationOrigin, effect, depth);
             }
             base.Draw(gameTime);
             _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth);

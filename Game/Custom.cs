@@ -6,13 +6,8 @@ using Sprack;
 
 namespace Sprack
 {
-    public class Custom //Useless class, shouldn't be here.
+    public class Custom 
     {
-        public float ConvertToRadian(ref float decimalNumber) 
-        {
-            double temp = Convert.ToDouble(decimalNumber);
-            double radian = (Math.PI / 180) * temp;
-            return Convert.ToSingle(radian);
-        }
+        //Stuff
     }
 }

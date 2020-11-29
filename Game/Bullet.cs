@@ -12,51 +12,51 @@ namespace Sprack
     //Bullets shot by the players spaceship.
     public class Bullet
     {
-        public double X;
-        public double Y;
-        private double xVector;
-        private double yVector;
-        private double magnitude;
-        private double unitVectorX;
-        private double unitVectorY;
-        private double baseSpeed = 4.0f;
-        private double currentSpeed;
-        public Single rotation;
-        public Vector2 rotationOrigin = new Vector2(0, 1);
-        public Rectangle bulletBox = new Rectangle();                     
+        public double _x;
+        public double _y;
+        private double _xVector;
+        private double _yVector;
+        private double _magnitude;
+        private double _unitVectorX;
+        private double _unitVectorY;
+        private double _baseSpeed = 4.0f;
+        private double _currentSpeed;
+        public Single _rotation;
+        public Vector2 _rotationOrigin = new Vector2(0, 1);
+        public Rectangle _bulletBox = new Rectangle();                     
         private enum State { sleep, woke}
-        State Current = State.sleep;
+        State _Current = State.sleep;
         public void Behaviour() 
         {
-            if (Current == State.woke)
+            if (_Current == State.woke)
             {
-                X = X + (unitVectorX * currentSpeed);
-                Y = Y - (unitVectorY * currentSpeed);
-                bulletBox = new Rectangle(Convert.ToInt32(X), Convert.ToInt32(Y), 5, 5);
+                _x = _x + (_unitVectorX * _currentSpeed);
+                _y = _y - (_unitVectorY * _currentSpeed);
+                _bulletBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 5, 5);
             }            
-            if (X > 800 || X < 0 && Y > 600 || Y < 0  && Current != State.sleep) 
+            if (_x > 800 || _x < 0 && _y > 600 || _y < 0  && _Current != State.sleep) 
             {
                 PutToSleep();   
             }
         }
         public void Shoot(ref Single shipRotation, ref double shipSpeed, ref double shipX, ref double shipY) 
         {
-            X = shipX;
-            Y = shipY;
-            rotation = shipRotation;
-            Current = State.woke;
-            currentSpeed = shipSpeed + baseSpeed;
-            xVector = Math.Sin(rotation);
-            yVector = Math.Cos(rotation);
-            magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
-            unitVectorX = xVector / magnitude;
-            unitVectorY = yVector / magnitude;
+            _x = shipX;
+            _y = shipY;
+            _rotation = shipRotation;
+            _Current = State.woke;
+            _currentSpeed = shipSpeed + _baseSpeed;
+            _xVector = Math.Sin(_rotation);
+            _yVector = Math.Cos(_rotation);
+            _magnitude = Math.Sqrt(_xVector * _xVector + _yVector * _yVector);
+            _unitVectorX = _xVector / _magnitude;
+            _unitVectorY = _yVector / _magnitude;
         }
-        public void PutToSleep() //Might be redundant to have this method since it dosen't do much. I'm not quite sure why i created it. 
+        public void PutToSleep() //This method is called from the asteroid class if the asteroid detects its own rectangle and the bullet's rectangle intesecting.
         {
-            Current = State.sleep;
-            X = -1000;
-            Y = 0;
+            _Current = State.sleep;
+            _x = -1000;
+            _y = 0;
         }
     }
 }
