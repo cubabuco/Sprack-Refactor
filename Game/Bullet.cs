@@ -19,7 +19,7 @@ namespace Sprack
         private double _magnitude;
         private double _unitVectorX;
         private double _unitVectorY;
-        private double _baseSpeed = 4.0f;
+        private readonly double _baseSpeed = 4.0f;
         private double _currentSpeed;
         public Single _rotation;
         public Vector2 _rotationOrigin = new Vector2(0, 1);
@@ -52,7 +52,7 @@ namespace Sprack
             _unitVectorX = _xVector / _magnitude;
             _unitVectorY = _yVector / _magnitude;
         }
-        public void PutToSleep() //This method is called from the asteroid class if the asteroid detects its own rectangle and the bullet's rectangle intesecting.
+        public void PutToSleep() //This method is called from the asteroid class if the asteroid detects its own rectangle and the bullets rectangle intesecting.
         {
             _Current = State.sleep;
             _x = -1000;

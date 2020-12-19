@@ -10,22 +10,25 @@ namespace Sprack
 {
     class Asteroid
     {
-        public double _x;
-        public double _y;
-        private enum size {small, big };
-        size _currentSize;
-        private int _width;
-        private int _height;
-        public Rectangle collisonBox;
+        public double _x = 600;
+        public double _y = 500;
+        private enum State {dead, alive, hit  };
+        State _currentState;
+        private int _width = 64;
+        private int _height = 64;
+        public Rectangle collisionBox;
         public double _speed;
-        public Single _rotation;
-        public Vector2 _rotationOrigin;
+        private Single _rotation;
+        public Single _spinning;        //Used to create the effect of the asteroid spinning, in the draw method.
+        private float _spinningSpeed;
+        public Vector2 _rotationOrigin = new Vector2(8, 8);
         private double _unitVectorX;
         private double _unitVectorY;
-        private Random randomGenerator;
+        private Random randomGenerator = new Random();
         public void Spawn() 
-        {
-            newSpeed(_speed);
+        {            
+            _rotation = Convert.ToSingle(randomGenerator.NextDouble()) + randomGenerator.Next(1, 6);
+            _speed = Convert.ToDouble(randomGenerator.NextDouble() + randomGenerator.Next(0, 4));
             double xVector;
             double yVector;
             double magnitude;
@@ -34,42 +37,41 @@ namespace Sprack
             magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
             _unitVectorX = xVector / magnitude;
             _unitVectorY = yVector / magnitude;
-            if (_currentSize == size.big) 
+            if (randomGenerator.Next(0, 10)>= 5) 
             {
-                _height = 64;
-                _width = 64;
+                _spinningSpeed = Convert.ToSingle((randomGenerator.NextDouble() / 100)*(-1));
             }
-            else if(_currentSize == size.small) 
+            else
             {
-                _height = 40;
-                _width = 40;
+                _spinningSpeed = Convert.ToSingle(randomGenerator.NextDouble() / 100);
             }
         }
         public void Behaviour(ref Bullet[] bullets) 
         {
-            collisonBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _height, _width);
+            collisionBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _height, _width);
             _x = _x + (_unitVectorX * _speed);
             _y = _y - (_unitVectorY * _speed);
             foreach (Bullet bullet in bullets) 
             {
-                if (collisonBox.Intersects(bullet._bulletBox)) 
+                if (collisionBox.Intersects(bullet._bulletBox)) 
                 {
                     bullet.PutToSleep();
                     Explode();
                 }
             }
-        }
-        private double newSpeed(double _speed) 
-        {
-            int firstDigit = randomGenerator.Next(1, 7);
-            double secondDigit = randomGenerator.NextDouble();
-            _speed = secondDigit + firstDigit;
-            return _speed;
-        }
+            _spinning += _spinningSpeed;
+        }        
         private void Explode() 
         {
-            //Todo, make explosion logic.
-            //Should i make a new class for small asteroids or make this class spawn two identical smaller asteroids when it explodes. If the latter, how? (Does this class need to have an array containing itself, as its own member? ; No it cant that would make create a paradox, loop, recrusion thingy. duh)
+            //Make the asteorid teleport in two smaller asteroids.
+            Reset();
+        }
+        private void Reset() 
+        {
+            _spinning = 0;
+            _currentState = State.dead;
+            _x = 0;
+            _y = -1000;
         }
     }
 }
