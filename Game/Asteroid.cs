@@ -8,15 +8,15 @@ using Microsoft.Xna.Framework;
 
 namespace Sprack
 {
-    class Asteroid
+    public class Asteroid
     {
         public double _x = 600;
         public double _y = 500;
-        private enum State {dead, alive, hit  };
-        State _currentState;
+        public enum State {dead, alive, hit  };
+        public State _currentState;
         private int _width = 64;
         private int _height = 64;
-        public Rectangle collisionBox;
+        public Rectangle _collisionBox;
         public double _speed;
         private Single _rotation;
         public Single _spinning;        //Used to create the effect of the asteroid spinning, in the draw method.
@@ -48,22 +48,15 @@ namespace Sprack
         }
         public void Behaviour(ref Bullet[] bullets) 
         {
-            collisionBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _height, _width);
+            _collisionBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _height, _width);
+            _spinning += _spinningSpeed;
             _x = _x + (_unitVectorX * _speed);
             _y = _y - (_unitVectorY * _speed);
-            foreach (Bullet bullet in bullets) 
-            {
-                if (collisionBox.Intersects(bullet._bulletBox)) 
-                {
-                    bullet.PutToSleep();
-                    Explode();
-                }
-            }
-            _spinning += _spinningSpeed;
+            CheckCollision(ref bullets);
         }        
         private void Explode() 
         {
-            //Make the asteorid teleport in two smaller asteroids.
+            //Make the asteorid teleport in two smaller asteroids, add to player score, and make snow particles.
             Reset();
         }
         private void Reset() 
@@ -72,6 +65,17 @@ namespace Sprack
             _currentState = State.dead;
             _x = 0;
             _y = -1000;
+        }
+        private void CheckCollision(ref Bullet[] bullets) 
+        {
+            foreach (Bullet bullet in bullets)
+            {
+                if (_collisionBox.Intersects(bullet._bulletBox))
+                {
+                    bullet.PutToSleep();
+                    Explode();
+                }
+            }
         }
     }
 }

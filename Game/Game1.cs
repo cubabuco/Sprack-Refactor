@@ -23,8 +23,8 @@ namespace Sprack
         private Rectangle thrustRectangle = new Rectangle(16, 0, 3, 3);
         private Rectangle asteroidDrawRectangle = new Rectangle(0, 8, 16, 16);
         private bool paused = false;
-        private bool gameModeSinglePlayer = true; // Add a 2-Player deathmatch mode? 
-        Asteroid asteroid1 = new Asteroid();
+        public Asteroid[] asteroids = new Asteroid[20];
+        GameController gameController = new GameController();
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -34,7 +34,7 @@ namespace Sprack
             _graphics.PreferredBackBufferHeight = 600;
             effect = SpriteEffects.None;
             _graphics.ApplyChanges();
-            asteroid1.Spawn();
+            
         }
         protected override void Initialize()
         {           
@@ -47,28 +47,7 @@ namespace Sprack
         }
         protected override void Update(GameTime gameTime)
         {
-            if (Keyboard.GetState().IsKeyDown(Microsoft.Xna.Framework.Input.Keys.Escape) && !paused)
-            {
-                paused = true;
-            }
-            else if(paused && Keyboard.GetState().IsKeyDown(Microsoft.Xna.Framework.Input.Keys.Escape)) 
-            {
-                paused = false;
-            }
-            if (!paused) 
-            {
-                ship.CheckUserInput();               
-                asteroid1.Behaviour( ref ship._shipBullets);
-                foreach (Bullet bullet in ship._shipBullets)
-                {
-                    bullet.Behaviour();
-                }
-                base.Update(gameTime);
-                foreach (ThrustParticle thrustParticle in ship._thrustParticles)
-                {
-                    thrustParticle.Behaviour();
-                }
-            }
+            gameController.Update(ref ship, ref asteroids);
         }
         protected override void Draw(GameTime gameTime)
         {
@@ -82,7 +61,7 @@ namespace Sprack
             {
                 _spriteBatch.Draw(MainSpritesheet, bullet._bulletBox, bulletRectangle, Color.White, bullet._rotation, bullet._rotationOrigin, effect, depth);
             }
-            _spriteBatch.Draw(MainSpritesheet, asteroid1.collisonBox, asteroidDrawRectangle, Color.White, asteroid1._spinning, asteroid1._rotationOrigin, effect, depth);
+            
             base.Draw(gameTime);
             _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth);
             

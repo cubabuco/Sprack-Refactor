@@ -46,7 +46,24 @@ namespace Sprack
         }
         public void Behaviour(ref Bullet[] bullets) 
         {
-            
+            _collisionBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _width, _height);
+
+        }
+        private void CheckCollision(ref Bullet[] bullets) 
+        {
+            foreach (Bullet bullet in bullets)
+            {
+                if (_collisionBox.Intersects(bullet._bulletBox))
+                {
+                    bullet.PutToSleep();
+                    Explode();
+                }
+            }
+        }
+        private void Explode() 
+        {
+            //Teleport in snow particles that spin and travel in random directions before disappearing.
+            //And teleport this asteroid of screen and add to the players score.
         }
 
     }

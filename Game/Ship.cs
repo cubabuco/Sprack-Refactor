@@ -42,8 +42,7 @@ namespace Sprack
         public Single _rotation = 0.0f;
         private Single _oldRotation = 0.0f;       
         public Vector2 _rotationOrigin;       
-        public Rectangle _shipBox;
-        public Sprack.Custom custom = new Sprack.Custom();
+        public Rectangle _shipBox;        
         private double magnitude;
         private double xVector;
         private double yVector;
@@ -132,6 +131,5 @@ namespace Sprack
             _shipBullets[_nextBulletIndex].Shoot(ref _rotation, ref speed, ref _x, ref _y);
             _nextBulletIndex++;
         }
-
-    }
+    }    
 }
