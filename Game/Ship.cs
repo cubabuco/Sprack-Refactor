@@ -58,7 +58,7 @@ namespace Sprack
                 _rotation = 0.0f;
             }
 
-            if (Keyboard.GetState().IsKeyDown(Keys.D)) 
+            if (Keyboard.GetState().IsKeyDown(Keys.D))
             {                
                 _rotation += 0.05f;
             }

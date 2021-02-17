@@ -19,7 +19,7 @@ namespace Sprack
         private double _magnitude;
         private double _unitVectorX;
         private double _unitVectorY;
-        private readonly double _baseSpeed = 4.0f;
+        private readonly double _baseSpeed = 8.0f;
         private double _currentSpeed;
         public Single _rotation;
         public Vector2 _rotationOrigin = new Vector2(0, 1);

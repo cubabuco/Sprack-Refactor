@@ -1,10 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework.Input;
-using System.Diagnostics;
-using System.Security.Cryptography.X509Certificates;
-using System.Windows.Forms;
-using Sprack;
 
 namespace Sprack
 {
@@ -23,21 +18,24 @@ namespace Sprack
         private Rectangle thrustRectangle = new Rectangle(16, 0, 3, 3);
         private Rectangle asteroidDrawRectangle = new Rectangle(0, 8, 16, 16);
         private bool paused = false;
-        public Asteroid[] asteroids = new Asteroid[20];
+        public Asteroid[] _asteroids = new Asteroid[20];
         GameController gameController = new GameController();
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = false;
-            _graphics.PreferredBackBufferWidth = 800;  
-            _graphics.PreferredBackBufferHeight = 600;
+            _graphics.PreferredBackBufferWidth = 1000;
+            _graphics.PreferredBackBufferHeight = 1000;
             effect = SpriteEffects.None;
             _graphics.ApplyChanges();
-            
+            for (int j = 0; j < 20; j++)
+            {            
+                _asteroids[j] = new Asteroid();
+            }
         }
         protected override void Initialize()
-        {           
+        {
             base.Initialize();
         }
         protected override void LoadContent()
@@ -47,13 +45,13 @@ namespace Sprack
         }
         protected override void Update(GameTime gameTime)
         {
-            gameController.Update(ref ship, ref asteroids);
+            gameController.Update(ref ship, ref _asteroids);
         }
         protected override void Draw(GameTime gameTime)
         {
             _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.Default, RasterizerState.CullCounterClockwise);
             GraphicsDevice.Clear(Color.Black);
-            foreach (ThrustParticle thrustParticle in ship._thrustParticles) 
+            foreach (ThrustParticle thrustParticle in ship._thrustParticles)
             {
                 _spriteBatch.Draw(MainSpritesheet, thrustParticle.RectangleBox, thrustRectangle, Color.White, thrustParticle._rotation, thrustParticle._rotationOrigin, effect, depth);
             }
@@ -61,10 +59,13 @@ namespace Sprack
             {
                 _spriteBatch.Draw(MainSpritesheet, bullet._bulletBox, bulletRectangle, Color.White, bullet._rotation, bullet._rotationOrigin, effect, depth);
             }
-            
+            foreach (Asteroid Asteroid in _asteroids)
+            {
+                _spriteBatch.Draw(MainSpritesheet, Asteroid._collisionBox, asteroidDrawRectangle, Color.White, Asteroid._spinning, Asteroid._rotationOrigin, effect, depth);
+            }
             base.Draw(gameTime);
             _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth);
-            
+
             _spriteBatch.End();
         }
     }

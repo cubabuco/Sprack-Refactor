@@ -20,13 +20,15 @@ namespace Sprack
         public double _speed;
         private Single _rotation;
         public Single _spinning;        //Used to create the effect of the asteroid spinning, in the draw method.
-        private float _spinningSpeed;
+        private float _spinningSpeed;   //zioom
         public Vector2 _rotationOrigin = new Vector2(8, 8);
         private double _unitVectorX;
         private double _unitVectorY;
         private Random randomGenerator = new Random();
         public void Spawn() 
-        {            
+        {
+            _x = randomGenerator.Next(100, 900);
+            _y = randomGenerator.Next(100, 900);
             _rotation = Convert.ToSingle(randomGenerator.NextDouble()) + randomGenerator.Next(1, 6);
             _speed = Convert.ToDouble(randomGenerator.NextDouble() + randomGenerator.Next(0, 4));
             double xVector;
@@ -56,7 +58,7 @@ namespace Sprack
         }        
         private void Explode() 
         {
-            //Make the asteorid teleport in two smaller asteroids, add to player score, and make snow particles.
+            //TODO: Make dthe asteorid teleport in two smaller asteroids, add to player score, and make snow particles.
             Reset();
         }
         private void Reset() 
