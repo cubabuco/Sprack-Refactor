@@ -17,7 +17,7 @@ namespace Sprack
     {
         public Ship()
         {
-            _Shipstate = state.waiting;
+            _shipState = state.waiting;
             for (int i = 0; i < 30; i++)
             {
                 Bullet bullet = new Bullet();
@@ -37,8 +37,8 @@ namespace Sprack
         private int _nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array
         private int _localTick;
         private int _bulletTick;
-        enum state {dead, alive, waiting};
-        state _Shipstate;
+        public enum state {dead, alive, waiting};
+        public state _shipState;
         public Single _rotation = 0.0f;
         private Single _oldRotation = 0.0f;       
         public Vector2 _rotationOrigin;       
@@ -50,7 +50,7 @@ namespace Sprack
         private double unitVectorY;
         private double speed;
         private double spaceRecistance = 0.35f;
-        public void CheckUserInput() 
+        public void CheckUserInput(Asteroid[] asteroids) 
         {
             _localTick++;
             if (_rotation >= 6.3f)
@@ -90,11 +90,18 @@ namespace Sprack
                 _bulletTick = _localTick;
                 Shoot();
             }
-            CheckCollision();
+            CheckCollision(asteroids);
         }
-        public void CheckCollision()
+        public void CheckCollision(Asteroid[] asteroids)
         {
             _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
+            foreach (Asteroid asteroid in asteroids) 
+            {
+                if (this._shipBox.Intersects(asteroid._collisionBox)) 
+                {
+                    ShipDie();
+                }
+            }
         }
         private void Drift() 
         {
@@ -130,6 +137,11 @@ namespace Sprack
             }
             _shipBullets[_nextBulletIndex].Shoot(ref _rotation, ref speed, ref _x, ref _y);
             _nextBulletIndex++;
+        }
+        private void ShipDie() 
+        {
+            _shipState = state.dead;
+            
         }
     }    
 }

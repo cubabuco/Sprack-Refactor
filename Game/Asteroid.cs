@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Diagnostics;
 using Sprack;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Graphics;
@@ -10,8 +11,8 @@ namespace Sprack
 {
     public class Asteroid
     {
-        public double _x = 600;
-        public double _y = 500;
+        public double _x = 0;
+        public double _y = -100000;
         public enum State {dead, alive, hit  };
         public State _currentState;
         private int _width = 64;
@@ -20,17 +21,18 @@ namespace Sprack
         public double _speed;
         private Single _rotation;
         public Single _spinning;        //Used to create the effect of the asteroid spinning, in the draw method.
-        private float _spinningSpeed;   //zioom
+        private float _spinningSpeed;   
         public Vector2 _rotationOrigin = new Vector2(8, 8);
         private double _unitVectorX;
         private double _unitVectorY;
         private Random randomGenerator = new Random();
         public void Spawn() 
         {
+            _currentState = State.alive;
             _x = randomGenerator.Next(100, 900);
             _y = randomGenerator.Next(100, 900);
             _rotation = Convert.ToSingle(randomGenerator.NextDouble()) + randomGenerator.Next(1, 6);
-            _speed = Convert.ToDouble(randomGenerator.NextDouble() + randomGenerator.Next(0, 4));
+            _speed = Convert.ToDouble(randomGenerator.NextDouble() + randomGenerator.Next(0, 2));
             double xVector;
             double yVector;
             double magnitude;
@@ -63,10 +65,10 @@ namespace Sprack
         }
         private void Reset() 
         {
-            _spinning = 0;
             _currentState = State.dead;
             _x = 0;
             _y = -1000;
+            
         }
         private void CheckCollision(ref Bullet[] bullets) 
         {

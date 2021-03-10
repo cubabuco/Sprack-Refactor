@@ -19,27 +19,27 @@ namespace Sprack
         private double _magnitude;
         private double _unitVectorX;
         private double _unitVectorY;
-        private readonly double _baseSpeed = 8.0f;
+        private readonly double _baseSpeed = 15.0f;
         private double _currentSpeed;
         public Single _rotation;
         public Vector2 _rotationOrigin = new Vector2(0, 1);
-        public Rectangle _bulletBox = new Rectangle();                     
-        private enum State { sleep, woke}
+        public Rectangle _bulletBox = new Rectangle();
+        private enum State { sleep, woke }
         State _Current = State.sleep;
-        public void Behaviour() 
+        public void Behaviour()
         {
             if (_Current == State.woke)
             {
                 _x = _x + (_unitVectorX * _currentSpeed);
                 _y = _y - (_unitVectorY * _currentSpeed);
                 _bulletBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 5, 5);
-            }            
-            if (_x > 800 || _x < 0 && _y > 600 || _y < 0  && _Current != State.sleep) 
+            }
+            if (_x > 1000 || _x < 0 && _y > 1000 || _y < 0 && _Current != State.sleep)
             {
-                PutToSleep();   
+                PutToSleep();
             }
         }
-        public void Shoot(ref Single shipRotation, ref double shipSpeed, ref double shipX, ref double shipY) 
+        public void Shoot(ref Single shipRotation, ref double shipSpeed, ref double shipX, ref double shipY)
         {
             _x = shipX;
             _y = shipY;
@@ -57,6 +57,8 @@ namespace Sprack
             _Current = State.sleep;
             _x = -1000;
             _y = 0;
+            _bulletBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 5, 5);
         }
+        
     }
 }

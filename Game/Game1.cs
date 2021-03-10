@@ -45,27 +45,26 @@ namespace Sprack
         }
         protected override void Update(GameTime gameTime)
         {
-            gameController.Update(ref ship, ref _asteroids);
+            gameController.Update(ref ship, ref _asteroids);           
         }
         protected override void Draw(GameTime gameTime)
         {
             _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.Default, RasterizerState.CullCounterClockwise);
             GraphicsDevice.Clear(Color.Black);
-            foreach (ThrustParticle thrustParticle in ship._thrustParticles)
+            foreach (ThrustParticle thrustParticle in ship._thrustParticles)//SHIPTHRUSTPARTICLES
             {
                 _spriteBatch.Draw(MainSpritesheet, thrustParticle.RectangleBox, thrustRectangle, Color.White, thrustParticle._rotation, thrustParticle._rotationOrigin, effect, depth);
             }
-            foreach (Bullet bullet in ship._shipBullets)
+            foreach (Bullet bullet in ship._shipBullets)//SHIPBULLETS
             {
                 _spriteBatch.Draw(MainSpritesheet, bullet._bulletBox, bulletRectangle, Color.White, bullet._rotation, bullet._rotationOrigin, effect, depth);
             }
-            foreach (Asteroid Asteroid in _asteroids)
+            foreach (Asteroid Asteroid in _asteroids)//ASTEROIDS
             {
                 _spriteBatch.Draw(MainSpritesheet, Asteroid._collisionBox, asteroidDrawRectangle, Color.White, Asteroid._spinning, Asteroid._rotationOrigin, effect, depth);
             }
+            _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth); //PLAYERSHIP
             base.Draw(gameTime);
-            _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth);
-
             _spriteBatch.End();
         }
     }
