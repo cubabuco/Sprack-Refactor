@@ -17,6 +17,7 @@ namespace Sprack
         private Rectangle bulletRectangle = new Rectangle(9, 0, 1, 3);
         private Rectangle thrustRectangle = new Rectangle(16, 0, 3, 3);
         private Rectangle asteroidDrawRectangle = new Rectangle(0, 8, 16, 16);
+        private Rectangle _OrangeExpParticle = new Rectangle(19, 0, 1, 1);
         private bool paused = false;
         public Asteroid[] _asteroids = new Asteroid[20];
         GameController gameController = new GameController();
@@ -25,8 +26,8 @@ namespace Sprack
             _graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
             IsMouseVisible = false;
-            _graphics.PreferredBackBufferWidth = 1000;
-            _graphics.PreferredBackBufferHeight = 1000;
+            _graphics.PreferredBackBufferWidth = 700;
+            _graphics.PreferredBackBufferHeight = 700;
             effect = SpriteEffects.None;
             _graphics.ApplyChanges();
             for (int j = 0; j < 20; j++)
@@ -64,6 +65,11 @@ namespace Sprack
                 _spriteBatch.Draw(MainSpritesheet, Asteroid._collisionBox, asteroidDrawRectangle, Color.White, Asteroid._spinning, Asteroid._rotationOrigin, effect, depth);
             }
             _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth); //PLAYERSHIP
+
+            foreach (ExplosionParticle _expParticle in ship._explosion._particles) 
+            {
+                _spriteBatch.Draw(MainSpritesheet, _expParticle._collisionBox, _OrangeExpParticle, Color.White, _expParticle._rotation, new Vector2(6, 6), effect, depth);
+            }
             base.Draw(gameTime);
             _spriteBatch.End();
         }

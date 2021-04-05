@@ -17,7 +17,7 @@ namespace Sprack
     {
         public Ship()
         {
-            _shipState = state.waiting;
+            _shipState = state.alive;
             for (int i = 0; i < 30; i++)
             {
                 Bullet bullet = new Bullet();
@@ -37,6 +37,7 @@ namespace Sprack
         private int _nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array
         private int _localTick;
         private int _bulletTick;
+        private int _tickSinceLastTeleport;
         public enum state {dead, alive, waiting};
         public state _shipState;
         public Single _rotation = 0.0f;
@@ -48,30 +49,32 @@ namespace Sprack
         private double yVector;
         private double unitVectorX;
         private double unitVectorY;
-        private double speed;
-        private double spaceRecistance = 0.35f;
-        public void CheckUserInput(Asteroid[] asteroids) 
+        private double _speed;
+        private double _maxSpeed = 7.0f;
+        private double _spaceResistance = 0.06f;
+        public Explosion _explosion = new Explosion();
+        public void CheckUserInput(Asteroid[] asteroids, Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
         {
             _localTick++;
             if (_rotation >= 6.3f)
             {
                 _rotation = 0.0f;
             }
-
-            if (Keyboard.GetState().IsKeyDown(Keys.D))
+            if (Keyboard.GetState().IsKeyDown(Keys.D) && Keyboard.GetState().IsKeyDown(Keys.W) == false)
             {                
                 _rotation += 0.05f;
             }
-            else if (Keyboard.GetState().IsKeyDown(Keys.A)) 
-            {
-                
+            else if (Keyboard.GetState().IsKeyDown(Keys.A) && Keyboard.GetState().IsKeyDown(Keys.W) == false) 
+            {               
                 _rotation -= 0.05f;
             }
-
-            if (Keyboard.GetState().IsKeyDown(Keys.W) && speed != 7.0f ) 
+            if (Keyboard.GetState().IsKeyDown(Keys.W))
             {
                 _oldRotation = _rotation;
-                speed += 0.15f;               
+                if (_speed < _maxSpeed) 
+                {
+                    _speed += 0.15f;
+                }             
                 Move();
                 ThrustParticle thrustParticle = new ThrustParticle();
                 _thrustParticles.Add(thrustParticle);
@@ -80,9 +83,13 @@ namespace Sprack
             else if (Keyboard.GetState().IsKeyDown(Keys.W) == false) 
             {
                 Drift();
-                if (speed > 1.5f) 
-                {   
-                    speed -= spaceRecistance;
+                if (_speed >= 0)                      
+                {                               
+                    _speed -= _spaceResistance;
+                }
+                if (_speed < 0) 
+                {
+                    _speed = 0;
                 }
             }
             if (Keyboard.GetState().IsKeyDown(Keys.Space) && _bulletTick + 25 < _localTick) 
@@ -91,6 +98,8 @@ namespace Sprack
                 Shoot();
             }
             CheckCollision(asteroids);
+            Teleport(_topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
+            _tickSinceLastTeleport++;
         }
         public void CheckCollision(Asteroid[] asteroids)
         {
@@ -101,7 +110,7 @@ namespace Sprack
                 {
                     ShipDie();
                 }
-            }
+            }            
         }
         private void Drift() 
         {
@@ -110,8 +119,8 @@ namespace Sprack
             magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
             unitVectorX = xVector / magnitude;
             unitVectorY = yVector / magnitude;
-            _x = _x + (unitVectorX * speed);
-            _y = _y - (unitVectorY * speed);
+            _x = _x + (unitVectorX * _speed);
+            _y = _y - (unitVectorY * _speed);
         }
         private void Move() 
         {
@@ -120,8 +129,8 @@ namespace Sprack
             magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
             unitVectorX = xVector / magnitude;
             unitVectorY = yVector / magnitude;
-            _x = _x + (unitVectorX * speed);
-            _y = _y - (unitVectorY * speed);
+            _x = _x + (unitVectorX * _speed);
+            _y = _y - (unitVectorY * _speed);
             if (_thrustParticles.Count == 50) 
             {
                 _thrustParticles.RemoveAt(0);
@@ -135,13 +144,67 @@ namespace Sprack
             {
                 _nextBulletIndex = 0;
             }
-            _shipBullets[_nextBulletIndex].Shoot(ref _rotation, ref speed, ref _x, ref _y);
+            _shipBullets[_nextBulletIndex].Shoot(ref _rotation, ref _speed, ref _x, ref _y);
             _nextBulletIndex++;
         }
         private void ShipDie() 
         {
             _shipState = state.dead;
-            
+            _explosion.Spawn(ref _x, ref _y);
+            _x = -1000;
+            _y = -1000;
+            _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
+           
+        }
+        private void Teleport(Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
+        {
+            if (_tickSinceLastTeleport > 60)
+            {
+                if (_x < -23)
+                {
+                    _x = 723;
+                    _tickSinceLastTeleport = 0;
+                }
+                else if (_x > 723)
+                {
+                    _x = -23;
+                    _tickSinceLastTeleport = 0;
+                }
+                if (_y < -23)
+                {
+                    _y = 723;
+                    _tickSinceLastTeleport = 0;
+                }
+                else if (_y > 723)
+                {
+                    _y = -23;
+                    _tickSinceLastTeleport = 0;
+                }
+            }
         }
     }    
 }
+/*  if (_tickSinceLastTeleport > 30) 
+            {
+                if (_shipBox.Intersects(_topRectangle))
+                {
+                    _y = 705;
+                    _tickSinceLastTeleport = 0;
+                }
+                else if (_shipBox.Intersects(_bottomRectangle))
+                {
+                    _y = 5;
+                    _tickSinceLastTeleport = 0;
+                }
+                else if (_shipBox.Intersects(_leftRectangle)) 
+                {
+                    _x = 705;
+                    _tickSinceLastTeleport = 0;                   
+                }
+                else if (_shipBox.Intersects(_rightRectangle)) 
+                {
+                    _x = 5;
+                    _tickSinceLastTeleport = 0;
+                }
+                
+            }*/
