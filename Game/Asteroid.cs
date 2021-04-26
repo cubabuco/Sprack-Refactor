@@ -51,14 +51,14 @@ namespace Sprack
                 _spinningSpeed = Convert.ToSingle(randomGenerator.NextDouble() / 100);
             }          
         }
-        public void Behaviour(ref Bullet[] bullets, Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
+        public void Behaviour(ref Bullet[] bullets) 
         {
             _tickSinceLastTeleport++;
             _collisionBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _height, _width);
             _spinning += _spinningSpeed;
             _x = _x + (_unitVectorX * _speed);
             _y = _y - (_unitVectorY * _speed);
-            CheckCollision(ref bullets, _topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
+            CheckCollision(ref bullets);
         }        
         private void Explode() 
         {
@@ -71,7 +71,7 @@ namespace Sprack
             _x = 0;
             _y = -1000;            
         }
-        private void CheckCollision(ref Bullet[] bullets, Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
+        private void CheckCollision(ref Bullet[] bullets) 
         {
             foreach (Bullet bullet in bullets)
             {

@@ -66,10 +66,7 @@ namespace Sprack
             }
             _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth); //PLAYERSHIP
 
-            foreach (ExplosionParticle _expParticle in ship._explosion._particles) 
-            {
-                _spriteBatch.Draw(MainSpritesheet, _expParticle._collisionBox, _OrangeExpParticle, Color.White, _expParticle._rotation, new Vector2(6, 6), effect, depth);
-            }
+            
             base.Draw(gameTime);
             _spriteBatch.End();
         }

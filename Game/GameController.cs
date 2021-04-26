@@ -16,9 +16,9 @@ namespace Sprack
         private readonly Rectangle _bottomRectangle = new Rectangle(-46, 746, 792 , 100);
         private readonly Rectangle _leftRectangle = new Rectangle(-146, -46, 100, 792);
         private readonly Rectangle _rightRectangle = new Rectangle(746, 46, 100, 792);
-        public void Update(ref Ship ship, ref Asteroid[] asteroids) 
+        public void Update(ref Ship ship, ref Asteroid[] asteroids)
         {
-            if (ship._shipState != Ship.state.dead) 
+            if (ship._shipState != Ship.state.dead)
             {
                 ship.CheckUserInput(asteroids, _topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
             }
@@ -30,16 +30,12 @@ namespace Sprack
             foreach (ThrustParticle thrustParticle in ship._thrustParticles)
             {
                 thrustParticle.Behaviour();
-            }
-            foreach (ExplosionParticle _expParticle in ship._explosion._particles) 
+            }           
+            foreach (Asteroid asteroid in asteroids)
             {
-                _expParticle.Behaviour();
-            }
-            foreach (Asteroid asteroid in asteroids) 
-            {
-                if (asteroid._currentState == Asteroid.State.alive) 
+                if (asteroid._currentState == Asteroid.State.alive)
                 {                   
-                    asteroid.Behaviour(ref ship._shipBullets, _topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
+                    asteroid.Behaviour(ref ship._shipBullets);
                 }
             }
         }
@@ -49,7 +45,7 @@ namespace Sprack
             int currentlyAliveSmall = 0;
             for (int i = 0; i < asteroids.Length; i++) 
             {
-                asteroids[i].Behaviour(ref bullets, _topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
+                asteroids[i].Behaviour(ref bullets);
                 if (asteroids[i]._currentState == Asteroid.State.alive) //Check how many live asteroids there are.
                 {
                     currentlyAliveBig++;

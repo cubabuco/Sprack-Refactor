@@ -8,33 +8,41 @@ namespace Sprack
 {
     public class Explosion
     {
-        private int _xOrigin;
-        private int _yOrigin;
-        private Random _randomGenerator = new Random();
-        public ExplosionParticle[] _particles = new ExplosionParticle[20];
-        public Explosion() 
+        private double _x;
+        private double _y;
+        public Rectangle _drawRectangle;
+        private const int _drawWidth = 32;
+        private const int _drawHeight = 32;
+        private int _drawX;
+        private const int _drawY = 41;
+        private int _frame;
+        public Vector2 _rotationOrigin = new Vector2();
+        private Random randomGenerator = new Random();
+        private void Animate() 
         {
-            for (int i = 0; i < 20; i++) 
+            _drawX = 32 * (_frame / 8);
+            if (_drawX < 192) 
             {
-                float rotation = i / 6.3f;
-                ExplosionParticle _expParticle = new ExplosionParticle(ref rotation) { };
+                _drawX = 0;
+                End();
             }
+            _drawRectangle = new Rectangle(_drawX, _drawY, _drawHeight, _drawWidth) ;
         }
-        public void Spawn(ref double x, ref double y) 
+        private void End() 
         {
+            _x = -100000;
+        }
+        public void Start(double newX, double newY) 
+        {
+            _frame = 0;
+            _x = newX;
+            _y = newY;
             
-            foreach (ExplosionParticle _expParticle in _particles) 
-            {
-                _expParticle.
-                Spawn(_xOrigin, _yOrigin, _randomGenerator.NextDouble() + _randomGenerator.Next(6, 30));
-            }
         }
         public void Behaviour() 
         {
-            foreach (ExplosionParticle _expParticle in _particles) 
-            {
-                Behaviour();
-            }
+            _frame++;
+            Animate();         
         }
     }
 }

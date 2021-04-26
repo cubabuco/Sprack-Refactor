@@ -149,8 +149,7 @@ namespace Sprack
         }
         private void ShipDie() 
         {
-            _shipState = state.dead;
-            _explosion.Spawn(ref _x, ref _y);
+            _shipState = state.dead;            
             _x = -1000;
             _y = -1000;
             _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
