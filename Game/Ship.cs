@@ -42,7 +42,7 @@ namespace Sprack
         public state _shipState;
         public Single _rotation = 0.0f;
         private Single _oldRotation = 0.0f;       
-        public Vector2 _rotationOrigin;       
+        public Vector2 _rotationOrigin;    
         public Rectangle _shipBox;        
         private double magnitude;
         private double xVector;
@@ -50,8 +50,8 @@ namespace Sprack
         private double unitVectorX;
         private double unitVectorY;
         private double _speed;
-        private double _maxSpeed = 7.0f;
-        private double _spaceResistance = 0.06f;
+        private double _maxSpeed = 10.0f;
+        private double _spaceResistance = 0.04f;
         public Explosion _explosion = new Explosion();
         public void CheckUserInput(Asteroid[] asteroids, Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
         {
@@ -83,13 +83,13 @@ namespace Sprack
             else if (Keyboard.GetState().IsKeyDown(Keys.W) == false) 
             {
                 Drift();
-                if (_speed >= 0)                      
+                if (_speed >= 0)                     
                 {                               
                     _speed -= _spaceResistance;
                 }
-                if (_speed < 0) 
+                if (_speed < 1.2f && _speed != 0) 
                 {
-                    _speed = 0;
+                    _speed = 1.2f;
                 }
             }
             if (Keyboard.GetState().IsKeyDown(Keys.Space) && _bulletTick + 25 < _localTick) 

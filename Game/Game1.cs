@@ -12,6 +12,7 @@ namespace Sprack
         private SpriteEffects effect;
         private float depth = 0;
         private Texture2D MainSpritesheet;
+        private SpriteFont Font;
         private Rectangle shipRectangle = new Rectangle(0, 0, 8, 8);
         private Rectangle shipBulletRectangle = new Rectangle(9, 0, 1, 3);
         private Rectangle bulletRectangle = new Rectangle(9, 0, 1, 3);
@@ -43,6 +44,7 @@ namespace Sprack
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             MainSpritesheet = Content.Load<Texture2D>("Sprack Spritesheet");
+            Font = Content.Load<SpriteFont>("Score");
         }
         protected override void Update(GameTime gameTime)
         {
@@ -63,9 +65,14 @@ namespace Sprack
             foreach (Asteroid Asteroid in _asteroids)//ASTEROIDS
             {
                 _spriteBatch.Draw(MainSpritesheet, Asteroid._collisionBox, asteroidDrawRectangle, Color.White, Asteroid._spinning, Asteroid._rotationOrigin, effect, depth);
+                if (Asteroid._explosion._active == true) 
+                {
+                    _spriteBatch.Draw(MainSpritesheet, Asteroid._explosion._rectangle, Asteroid._explosion._drawRectangle, Color.White, Asteroid._explosion._rotation, Asteroid._rotationOrigin, effect, depth);
+                }
             }
+            _spriteBatch.DrawString(Font, "Score: " + , new Vector2(10, 10), Color.White);
             _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth); //PLAYERSHIP
-
+            
             
             base.Draw(gameTime);
             _spriteBatch.End();

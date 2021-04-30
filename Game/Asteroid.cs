@@ -27,6 +27,7 @@ namespace Sprack
         private double _unitVectorX;
         private double _unitVectorY;
         private Random randomGenerator = new Random();
+        public Explosion _explosion = new Explosion();
         public void Spawn() 
         {
             _currentState = State.alive;
@@ -59,10 +60,14 @@ namespace Sprack
             _x = _x + (_unitVectorX * _speed);
             _y = _y - (_unitVectorY * _speed);
             CheckCollision(ref bullets);
+            if (_explosion._active == true) 
+            {
+                _explosion.Behaviour();
+            }
         }        
         private void Explode() 
         {
-            //TODO: Make the asteroid appear as it is exploding
+            _explosion.Start(_x, _y);
             Reset();
         }
         private void Reset() 
@@ -81,53 +86,32 @@ namespace Sprack
                     Explode();
                 }
             }
-            if (_tickSinceLastTeleport > 60) 
+            if (_currentState == State.alive) 
             {
-                if (_x < -46)
+                if (_tickSinceLastTeleport > 60)
                 {
-                    _x = 732;
-                    _tickSinceLastTeleport = 0;
+                    if (_x < -46)
+                    {
+                        _x = 732;
+                        _tickSinceLastTeleport = 0;
+                    }
+                    else if (_x > 746)
+                    {
+                        _x = -32;
+                        _tickSinceLastTeleport = 0;
+                    }
+                    if (_y < -46)
+                    {
+                        _y = 732;
+                        _tickSinceLastTeleport = 0;
+                    }
+                    else if (_y > 746)
+                    {
+                        _y = -32;
+                        _tickSinceLastTeleport = 0;
+                    }
                 }
-                else if (_x > 746)
-                {
-                    _x = -32;
-                    _tickSinceLastTeleport = 0;
-                }
-                if (_y < -46) 
-                {
-                    _y = 732;
-                    _tickSinceLastTeleport = 0;
-                }
-                else if (_y > 746) 
-                {
-                    _y = -32;
-                    _tickSinceLastTeleport = 0;
-                }
-            }  
+            } 
         }   
     }
 }
-/*if (_tickSinceLastTeleport > 60)
-{
-    if (_collisionBox.Intersects(_topRectangle))
-    {
-        _y = 745;
-        _tickSinceLastTeleport = 0;
-    }
-    else if (_collisionBox.Intersects(_bottomRectangle))
-    {
-        _y = -45;
-        _tickSinceLastTeleport = 0;
-    }
-    else if (_collisionBox.Intersects(_leftRectangle))
-    {
-        _x = 745;
-        _tickSinceLastTeleport = 0;
-    }
-    else if (_collisionBox.Intersects(_rightRectangle))
-    {
-        _x = -45;
-        _tickSinceLastTeleport = 0;
-    }
-
-}*/

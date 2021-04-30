@@ -9,7 +9,8 @@ using Microsoft.Xna.Framework;
 namespace Sprack
 {
     public class GameController
-    {        
+    {
+        public int _score = 0; 
         private readonly int[] _difficulties = new int[15] {0, 3, 4, 5, 6, 6, 7, 7, 10, 10, 11, 12, 12, 14, 15 };
         private int _localDifficulty = 0;
         private readonly Rectangle _topRectangle = new Rectangle(-46, -146, 792, 100);     
@@ -66,6 +67,16 @@ namespace Sprack
             {
                 asteroids[i].Spawn();              
             }
+        }
+        private void CalculateScore() 
+        {
+            //Calculate what to add to score based on what wave the player is in. 
+            //
+        }
+        private void ManageHighscore() 
+        {
+            //Read and write highest score to/from .json file and compare current score with new latest highscore.
+            //
         }
     }
 }   
