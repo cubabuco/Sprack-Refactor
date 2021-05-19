@@ -30,8 +30,8 @@ namespace Sprack
             //}
             this._rotationOrigin = new Vector2(4, 4);
         }
-        private double _x = 400;
-        private double _y = 300;
+        private double _x = 500;
+        private double _y = 500;
         public Bullet[] _shipBullets = new Bullet[30];
         public List<ThrustParticle> _thrustParticles = new List<ThrustParticle>();
         private int _nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array
@@ -179,6 +179,28 @@ namespace Sprack
                     _y = -23;
                     _tickSinceLastTeleport = 0;
                 }
+            }
+        }
+        public void Resurrect() 
+        {
+            _shipState = state.alive;
+            _x = 500;
+            _y = 500;
+            _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
+        }
+        public bool CheckIfShipIsDead() 
+        {
+            if (_shipState == state.alive) 
+            {
+                return false;
+            }
+            else if (_shipState == state.dead) 
+            {
+                return true;
+            }
+            else 
+            {
+                return false;
             }
         }
     }    

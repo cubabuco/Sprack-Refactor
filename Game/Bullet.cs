@@ -11,7 +11,7 @@ namespace Sprack
 {
     //Bullets shot by the players spaceship.
     public class Bullet
-    {
+    {        
         public double _x;
         public double _y;
         private double _xVector;

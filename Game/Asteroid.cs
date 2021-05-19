@@ -31,8 +31,8 @@ namespace Sprack
         public void Spawn() 
         {
             _currentState = State.alive;
-            _x = randomGenerator.Next(100, 200);
-            _y = randomGenerator.Next(100, 200);
+            _x = randomGenerator.Next(100, 125);
+            _y = randomGenerator.Next(100, 900);
             _rotation = Convert.ToSingle(randomGenerator.NextDouble()) + randomGenerator.Next(1, 6);
             _speed = Convert.ToDouble(randomGenerator.NextDouble() + randomGenerator.Next(1, 2));
             double xVector;
@@ -70,7 +70,7 @@ namespace Sprack
             _explosion.Start(_x, _y);
             Reset();
         }
-        private void Reset() 
+        public void Reset() 
         {
             _currentState = State.dead;
             _x = 0;
@@ -85,6 +85,7 @@ namespace Sprack
                     bullet.PutToSleep();
                     Explode();
                 }
+                
             }
             if (_currentState == State.alive) 
             {

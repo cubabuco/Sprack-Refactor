@@ -18,8 +18,10 @@ namespace Sprack
         private Rectangle bulletRectangle = new Rectangle(9, 0, 1, 3);
         private Rectangle thrustRectangle = new Rectangle(16, 0, 3, 3);
         private Rectangle asteroidDrawRectangle = new Rectangle(0, 8, 16, 16);
+        private Rectangle titleDrawRectanlge;
+        private Rectangle titleRectangle = new Rectangle(94, 94, 512, 128);
         private Rectangle _OrangeExpParticle = new Rectangle(19, 0, 1, 1);
-        private bool paused = false;
+        private int _titleTime = 0;
         public Asteroid[] _asteroids = new Asteroid[20];
         GameController gameController = new GameController();
         public Game1()
@@ -48,7 +50,8 @@ namespace Sprack
         }
         protected override void Update(GameTime gameTime)
         {
-            gameController.Update(ref ship, ref _asteroids);           
+            gameController.Update(ref ship, ref _asteroids);
+            
         }
         protected override void Draw(GameTime gameTime)
         {
@@ -69,13 +72,53 @@ namespace Sprack
                 {
                     _spriteBatch.Draw(MainSpritesheet, Asteroid._explosion._rectangle, Asteroid._explosion._drawRectangle, Color.White, Asteroid._explosion._rotation, Asteroid._rotationOrigin, effect, depth);
                 }
+            }                      
+            if (gameController.CurrentGameState == GameController.gameState.menu ) 
+            {
+                _spriteBatch.DrawString(Font, "Highscore:" + gameController.Highscore._score, new Vector2(125, 125), Color.White);
+                _spriteBatch.DrawString(Font, "Your Score:" + gameController.CurrentScore._score, new Vector2(164, 164), Color.White);
+                _spriteBatch.DrawString(Font, "Start? Y/N", new Vector2(175, 300), Color.White);
             }
-            _spriteBatch.DrawString(Font, "Score: " + , new Vector2(10, 10), Color.White);
+            else if (gameController.CurrentGameState == GameController.gameState.firstMenu) 
+            {
+                _spriteBatch.Draw(MainSpritesheet, titleRectangle, titleDrawRectanlge = AnimateTitleScreen(), Color.White);
+                _spriteBatch.DrawString(Font, "Author: Sivert L.V.", new Vector2 (0, 660), Color.White);
+                _spriteBatch.DrawString(Font, "Start? Y/N", new Vector2(175, 300), Color.White);
+            }
+            else if (gameController.CurrentGameState == GameController.gameState.inGame) 
+            {
+                _spriteBatch.DrawString(Font, "Score:" + gameController.CurrentScore._score, new Vector2(10, 10), Color.White);
+            }
             _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth); //PLAYERSHIP
             
             
             base.Draw(gameTime);
             _spriteBatch.End();
+        }
+        private Rectangle AnimateTitleScreen() 
+        {
+            
+            _titleTime++;
+            if (_titleTime < 30) 
+            {
+                if (_titleTime == 60)
+                {
+                    _titleTime = 0;
+                }
+                return new Rectangle(0, 71, 63, 16);
+            }
+            else if (_titleTime > 30)
+            {
+                if (_titleTime == 60)
+                {
+                    _titleTime = 0;
+                }
+                return new Rectangle(0, 87, 63, 16); 
+            }
+            else 
+            {
+                return new Rectangle(0, 87, 63, 16);
+            }
         }
     }
 }
