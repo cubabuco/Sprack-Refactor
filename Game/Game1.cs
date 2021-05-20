@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using System;
 
 namespace Sprack
 {
@@ -7,8 +8,7 @@ namespace Sprack
     {
         private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
-        public Vector2 SpawnPos;
-        public Ship ship = new Ship();
+        public Vector2 SpawnPos;       
         private SpriteEffects effect;
         private float depth = 0;
         private Texture2D MainSpritesheet;
@@ -19,11 +19,13 @@ namespace Sprack
         private Rectangle thrustRectangle = new Rectangle(16, 0, 3, 3);
         private Rectangle asteroidDrawRectangle = new Rectangle(0, 8, 16, 16);
         private Rectangle titleDrawRectanlge;
-        private Rectangle titleRectangle = new Rectangle(94, 94, 512, 128);
-        private Rectangle _OrangeExpParticle = new Rectangle(19, 0, 1, 1);
+        private Rectangle titleRectangle = new Rectangle(94, 94, 521, 128);
+        private Rectangle _OrangeExpParticle = new Rectangle(19, 0, 1, 1);       
         private int _titleTime = 0;
         public Asteroid[] _asteroids = new Asteroid[20];
+        public Star[] _stars = new Star[100];
         GameController gameController = new GameController();
+        private Random random = new Random();
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -36,6 +38,11 @@ namespace Sprack
             for (int j = 0; j < 20; j++)
             {            
                 _asteroids[j] = new Asteroid();
+            }
+            for (int j = 0; j < 100; j++) 
+            {
+                _stars[j] = new Star();
+                _stars[j]._y = j * 7 + random.Next(0, 10);
             }
         }
         protected override void Initialize()
@@ -50,18 +57,22 @@ namespace Sprack
         }
         protected override void Update(GameTime gameTime)
         {
-            gameController.Update(ref ship, ref _asteroids);
-            
+            gameController.Update(ref gameController.ship, ref _asteroids, _stars);           
         }
         protected override void Draw(GameTime gameTime)
         {
+
             _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.Default, RasterizerState.CullCounterClockwise);
             GraphicsDevice.Clear(Color.Black);
-            foreach (ThrustParticle thrustParticle in ship._thrustParticles)//SHIPTHRUSTPARTICLES
+            foreach (Star star in _stars)
+            {
+                _spriteBatch.Draw(MainSpritesheet, star._hitBox, star.drawRectangle, Color.White, 0, new Vector2(0, 0), effect, depth);
+            }
+            foreach (ThrustParticle thrustParticle in gameController.ship._thrustParticles)//SHIPTHRUSTPARTICLES
             {
                 _spriteBatch.Draw(MainSpritesheet, thrustParticle.RectangleBox, thrustRectangle, Color.White, thrustParticle._rotation, thrustParticle._rotationOrigin, effect, depth);
             }
-            foreach (Bullet bullet in ship._shipBullets)//SHIPBULLETS
+            foreach (Bullet bullet in gameController.ship._shipBullets)//SHIPBULLETS
             {
                 _spriteBatch.Draw(MainSpritesheet, bullet._bulletBox, bulletRectangle, Color.White, bullet._rotation, bullet._rotationOrigin, effect, depth);
             }
@@ -74,10 +85,10 @@ namespace Sprack
                 }
             }                      
             if (gameController.CurrentGameState == GameController.gameState.menu ) 
-            {
-                _spriteBatch.DrawString(Font, "Highscore:" + gameController.Highscore._score, new Vector2(125, 125), Color.White);
+            {               
+                _spriteBatch.DrawString(Font, "Highscore:" + gameController.Highscore._score, new Vector2(164, 125), Color.White);
                 _spriteBatch.DrawString(Font, "Your Score:" + gameController.CurrentScore._score, new Vector2(164, 164), Color.White);
-                _spriteBatch.DrawString(Font, "Start? Y/N", new Vector2(175, 300), Color.White);
+                _spriteBatch.DrawString(Font, "Start? Y/N", new Vector2(164, 300), Color.White);
             }
             else if (gameController.CurrentGameState == GameController.gameState.firstMenu) 
             {
@@ -89,15 +100,13 @@ namespace Sprack
             {
                 _spriteBatch.DrawString(Font, "Score:" + gameController.CurrentScore._score, new Vector2(10, 10), Color.White);
             }
-            _spriteBatch.Draw(MainSpritesheet, ship._shipBox, shipRectangle, Color.White, ship._rotation, ship._rotationOrigin, effect, depth); //PLAYERSHIP
-            
-            
+            _spriteBatch.Draw(MainSpritesheet, gameController.ship._shipBox, shipRectangle, Color.White, gameController.ship._rotation, gameController.ship._rotationOrigin, effect, depth); //PLAYERSHIP
+                    
             base.Draw(gameTime);
             _spriteBatch.End();
         }
         private Rectangle AnimateTitleScreen() 
-        {
-            
+        {           
             _titleTime++;
             if (_titleTime < 30) 
             {

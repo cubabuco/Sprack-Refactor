@@ -15,8 +15,8 @@ namespace Sprack
         public double _y = -100000;
         public enum State {dead, alive, hit  };
         public State _currentState;
-        private int _width = 64;
-        private int _height = 64;
+        private int _boxWidth = 64;
+        private int _boxHeight = 64;
         public Rectangle _collisionBox;
         private int _tickSinceLastTeleport;
         public double _speed;
@@ -28,11 +28,12 @@ namespace Sprack
         private double _unitVectorY;
         private Random randomGenerator = new Random();
         public Explosion _explosion = new Explosion();
-        public void Spawn() 
+        public bool _wasAlivePreviousFrame;
+        public void Spawn(double shipX, double shipY) //To prevent the asteroids from spawning on top of or really close to the ship, the spawn method has to know where the ship is
         {
             _currentState = State.alive;
-            _x = randomGenerator.Next(100, 125);
-            _y = randomGenerator.Next(100, 900);
+            _x = randomGenerator.Next(100, 600);
+            _y = randomGenerator.Next(100, 600);
             _rotation = Convert.ToSingle(randomGenerator.NextDouble()) + randomGenerator.Next(1, 6);
             _speed = Convert.ToDouble(randomGenerator.NextDouble() + randomGenerator.Next(1, 2));
             double xVector;
@@ -50,12 +51,16 @@ namespace Sprack
             else
             {
                 _spinningSpeed = Convert.ToSingle(randomGenerator.NextDouble() / 100);
-            }          
+            }           
         }
         public void Behaviour(ref Bullet[] bullets) 
         {
+            if (_wasAlivePreviousFrame == true && _currentState == State.dead) 
+            {
+                _wasAlivePreviousFrame = false;
+            }
             _tickSinceLastTeleport++;
-            _collisionBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _height, _width);
+            _collisionBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), _boxHeight, _boxWidth);
             _spinning += _spinningSpeed;
             _x = _x + (_unitVectorX * _speed);
             _y = _y - (_unitVectorY * _speed);
@@ -73,6 +78,7 @@ namespace Sprack
         public void Reset() 
         {
             _currentState = State.dead;
+            _wasAlivePreviousFrame = true;
             _x = 0;
             _y = -1000;            
         }

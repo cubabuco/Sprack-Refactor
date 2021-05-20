@@ -6,8 +6,7 @@ using Sprack;
 namespace Sprack
 {
     public class Score
-    {
-        public string _name { get; set; }
+    {        
         public int _score { get; set; }
         
     

@@ -30,8 +30,8 @@ namespace Sprack
             //}
             this._rotationOrigin = new Vector2(4, 4);
         }
-        private double _x = 500;
-        private double _y = 500;
+        public double _x = 500;
+        public double _y = 500;
         public Bullet[] _shipBullets = new Bullet[30];
         public List<ThrustParticle> _thrustParticles = new List<ThrustParticle>();
         private int _nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array

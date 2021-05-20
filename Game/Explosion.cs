@@ -44,7 +44,7 @@ namespace Sprack
             _rotation = Convert.ToInt32(randomGenerator.NextDouble() + randomGenerator.Next(0, 3));
             _x = newX;
             _y = newY;
-            _rectangle = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 256, 256);
+            _rectangle = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 128, 128);
         }
         public void Behaviour()
         {

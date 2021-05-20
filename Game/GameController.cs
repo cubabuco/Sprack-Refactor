@@ -13,8 +13,8 @@ namespace Sprack
 {
     public class GameController
     {
-
-        private string _fileName;
+        public Ship ship = new Ship();
+        private string _savefileName;
         public string _highScore;
         private string _windowsUserName = Environment.UserName;
         public Score CurrentScore = new Score();
@@ -27,8 +27,8 @@ namespace Sprack
         private readonly Rectangle _rightRectangle = new Rectangle(746, 46, 100, 792);
         public enum gameState { menu, inGame, firstMenu }
         public gameState CurrentGameState = gameState.firstMenu;
-        public void Update(ref Ship ship, ref Asteroid[] asteroids)
-        {
+        public void Update(ref Ship ship, ref Asteroid[] asteroids, Star[] _stars)
+        {           
             if (CurrentGameState == gameState.inGame)
             {
                 if (ship._shipState != Ship.state.dead)
@@ -49,6 +49,10 @@ namespace Sprack
                     if (asteroid._currentState == Asteroid.State.alive)
                     {
                         asteroid.Behaviour(ref ship._shipBullets);
+                        if (asteroid._wasAlivePreviousFrame) 
+                        {
+                            CurrentScore._score++;
+                        }
                     }
                 }
                 if (ship.CheckIfShipIsDead() == true)
@@ -59,15 +63,17 @@ namespace Sprack
             else if (CurrentGameState == gameState.menu)
             {
                 ReadHighscore();
+                ManageScore();
                 if (Keyboard.GetState().IsKeyDown(Keys.Y))
                 {
+                    
                     ship.Resurrect();
                     ResetAsteroids(asteroids);
-
+                    CurrentScore._score = 0;
                     CurrentGameState = gameState.inGame;
                 }
                 else if (Keyboard.GetState().IsKeyDown(Keys.N))
-                {
+                {                   
                     WriteHighscore();
                     Environment.Exit(1);
                 }
@@ -81,6 +87,7 @@ namespace Sprack
             }
             else if (CurrentGameState == gameState.firstMenu)
             {
+                ReadHighscore();
                 if (Keyboard.GetState().IsKeyDown(Keys.Y)) 
                 {
                     CurrentGameState = gameState.inGame;
@@ -89,6 +96,10 @@ namespace Sprack
                 {
                     Environment.Exit(1);
                 }
+            }
+            foreach (Star star in _stars) 
+            {
+                star.Behaviour();
             }
         }
         private void UpdateAsteroids(Asteroid[] asteroids, Bullet[] bullets)
@@ -123,7 +134,7 @@ namespace Sprack
         {
             for (int i = 0; i < _difficulties[_localDifficulty]; i++)
             {
-                asteroids[i].Spawn();              
+                asteroids[i].Spawn(ship._x, ship._y);              
             }
         }
         private void CalculateScore() 
@@ -138,10 +149,13 @@ namespace Sprack
         }
         private void ReadHighscore() 
         {
-            
-            string _fileName = "C:\\Users\\" + this._windowsUserName + "\\Documents\\save.json";
             string _windowsUserName = Environment.UserName;
-            _highScore = File.ReadAllText(_fileName);
+            _savefileName = "C:\\Users\\" + this._windowsUserName + "\\Documents\\save.json";
+            if (File.Exists(_savefileName) == false)
+            {
+                CreateSaveFile();
+            }                              
+            _highScore = File.ReadAllText(_savefileName);
             Highscore = JsonSerializer.Deserialize<Score>(_highScore);
         }
         private void ManageScore() 
@@ -155,6 +169,13 @@ namespace Sprack
             {
                 
             }
+        }
+        private void CreateSaveFile() 
+        {
+            var myFile = File.Create(_savefileName); //Makes and "opens" savefile in the event that it dosent exist on the computer that is running this program.
+            myFile.Close();                          //The file then has to be closed otherwise an error is thrown by the second next line since it cant write to the file if it is open.
+            _highScore = JsonSerializer.Serialize(Highscore);
+            File.WriteAllText(_savefileName, _highScore);
         }
     }
 }   
