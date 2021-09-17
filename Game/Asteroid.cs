@@ -23,17 +23,25 @@ namespace Sprack
         private Single _rotation;
         public Single _spinning;        //Used to create the effect of the asteroid spinning, in the draw method.
         private float _spinningSpeed;   
-        public Vector2 _rotationOrigin = new Vector2(8, 8);
+        public Vector2 _rotationOrigin = new Vector2(4, 4 );
         private double _unitVectorX;
         private double _unitVectorY;
         private Random randomGenerator = new Random();
         public Explosion _explosion = new Explosion();
         public bool _wasAlivePreviousFrame;
         public void Spawn(double shipX, double shipY) //To prevent the asteroids from spawning on top of or really close to the ship, the spawn method has to know where the ship is
-        {
+        {                                             //TODO: Solve the problem mentioned above.
             _currentState = State.alive;
-            _x = randomGenerator.Next(100, 600);
-            _y = randomGenerator.Next(100, 600);
+            
+            if (randomGenerator.Next(0, 10) < 5) 
+            {
+                _x = shipX + randomGenerator.Next(100, 300);
+            }
+            else 
+            {
+                _x = shipX - randomGenerator.Next(100, 300);
+            }
+            _y = shipY + randomGenerator.Next(100, 300);
             _rotation = Convert.ToSingle(randomGenerator.NextDouble()) + randomGenerator.Next(1, 6);
             _speed = Convert.ToDouble(randomGenerator.NextDouble() + randomGenerator.Next(1, 2));
             double xVector;
@@ -64,11 +72,8 @@ namespace Sprack
             _spinning += _spinningSpeed;
             _x = _x + (_unitVectorX * _speed);
             _y = _y - (_unitVectorY * _speed);
-            CheckCollision(ref bullets);
-            if (_explosion._active == true) 
-            {
-                _explosion.Behaviour();
-            }
+            CheckCollision(ref bullets);            
+            _explosion.Behaviour();
         }        
         private void Explode() 
         {

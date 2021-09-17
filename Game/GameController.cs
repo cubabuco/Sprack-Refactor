@@ -13,13 +13,16 @@ namespace Sprack
 {
     public class GameController
     {
+        private Random random = new Random();
+        private int frame;
         public Ship ship = new Ship();
+        public UFO UFO = new UFO();
         private string _savefileName;
         public string _highScore;
         private string _windowsUserName = Environment.UserName;
         public Score CurrentScore = new Score();
         public Score Highscore = new Score();
-        private readonly int[] _difficulties = new int[15] { 0, 3, 4, 5, 6, 6, 7, 7, 10, 10, 11, 12, 12, 14, 15 };
+        private readonly int[] _difficulties = new int[15] { 0, 3, 4, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 10, 10};
         private int _localDifficulty = 0;
         private readonly Rectangle _topRectangle = new Rectangle(-46, -146, 792, 100);
         private readonly Rectangle _bottomRectangle = new Rectangle(-46, 746, 792, 100);
@@ -28,7 +31,8 @@ namespace Sprack
         public enum gameState { menu, inGame, firstMenu }
         public gameState CurrentGameState = gameState.firstMenu;
         public void Update(ref Ship ship, ref Asteroid[] asteroids, Star[] _stars)
-        {           
+        {
+            frame++;
             if (CurrentGameState == gameState.inGame)
             {
                 if (ship._shipState != Ship.state.dead)
@@ -51,10 +55,15 @@ namespace Sprack
                         asteroid.Behaviour(ref ship._shipBullets);
                         if (asteroid._wasAlivePreviousFrame) 
                         {
-                            CurrentScore._score++;
+                            CalculateScore();
                         }
                     }
+                    else if (asteroid._currentState != Asteroid.State.alive) 
+                    {
+                        asteroid._explosion.Behaviour();
+                    }
                 }
+                ufoUpdate();
                 if (ship.CheckIfShipIsDead() == true)
                 {
                     CurrentGameState = gameState.menu;
@@ -137,9 +146,21 @@ namespace Sprack
                 asteroids[i].Spawn(ship._x, ship._y);              
             }
         }
+        private void ufoUpdate() 
+        {
+            UFO.Spawn();
+            if (_localDifficulty > 3 && UFO.CurrentState == UFO.State.dead) 
+            {
+                if (random.Next(0, 1) == 1) 
+                {
+                    UFO.Spawn();
+                   
+                }
+            }
+        }
         private void CalculateScore() 
         {
-            //Calculate what to add to currentScore based on kills and difficulty
+            CurrentScore._score += Convert.ToInt32(_localDifficulty*1);
         }
         private void WriteHighscore() 
         {
@@ -160,15 +181,13 @@ namespace Sprack
         }
         private void ManageScore() 
         {
-            if (CurrentScore._score > Highscore._score) 
+            if (CurrentScore._score > Highscore._score)
             {
                 Highscore._score = CurrentScore._score;
                 WriteHighscore();
             }
-            else if (CurrentScore._score < Highscore._score) 
-            {
-                
-            }
+            else if (CurrentScore._score < Highscore._score)
+            { }   
         }
         private void CreateSaveFile() 
         {

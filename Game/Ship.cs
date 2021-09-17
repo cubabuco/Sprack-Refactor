@@ -22,16 +22,11 @@ namespace Sprack
             {
                 Bullet bullet = new Bullet();
                 _shipBullets[i] = bullet;
-            }
-            //for (int i = 0; i < 50; i++) 
-            //{
-            //    ThrustParticle thrustParticle = new ThrustParticle();
-            //    thrustParticles[i] = thrustParticle;
-            //}
+            }            
             this._rotationOrigin = new Vector2(4, 4);
         }
-        public double _x = 500;
-        public double _y = 500;
+        public double _x = 350;
+        public double _y = 350;
         public Bullet[] _shipBullets = new Bullet[30];
         public List<ThrustParticle> _thrustParticles = new List<ThrustParticle>();
         private int _nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array
@@ -44,14 +39,11 @@ namespace Sprack
         private Single _oldRotation = 0.0f;       
         public Vector2 _rotationOrigin;    
         public Rectangle _shipBox;        
-        private double magnitude;
         private double xVector;
-        private double yVector;
-        private double unitVectorX;
-        private double unitVectorY;
+        private double yVector;        
         private double _speed;
         private double _maxSpeed = 10.0f;
-        private double _spaceResistance = 0.04f;
+        private double _spaceResistance = 0.02f;
         public Explosion _explosion = new Explosion();
         public void CheckUserInput(Asteroid[] asteroids, Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
         {
@@ -63,13 +55,20 @@ namespace Sprack
             if (Keyboard.GetState().IsKeyDown(Keys.D) && Keyboard.GetState().IsKeyDown(Keys.W) == false)
             {                
                 _rotation += 0.05f;
+                
             }
             else if (Keyboard.GetState().IsKeyDown(Keys.A) && Keyboard.GetState().IsKeyDown(Keys.W) == false) 
             {               
                 _rotation -= 0.05f;
+                
             }
+            
             if (Keyboard.GetState().IsKeyDown(Keys.W))
             {
+                if (_oldRotation != _rotation) 
+                {
+                    _speed = 0;
+                }
                 _oldRotation = _rotation;
                 if (_speed < _maxSpeed) 
                 {
@@ -86,10 +85,10 @@ namespace Sprack
                 if (_speed >= 0)                     
                 {                               
                     _speed -= _spaceResistance;
-                }
-                if (_speed < 1.2f && _speed != 0) 
+                }                     
+                else if (_speed < 1.2f && _speed != 0)
                 {
-                    _speed = 1.2f;
+                    _speed -= _spaceResistance * _speed;
                 }
             }
             if (Keyboard.GetState().IsKeyDown(Keys.Space) && _bulletTick + 25 < _localTick) 
@@ -115,27 +114,22 @@ namespace Sprack
         private void Drift() 
         {
             xVector = Math.Sin(_oldRotation);
-            yVector = Math.Cos(_oldRotation);
-            magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
-            unitVectorX = xVector / magnitude;
-            unitVectorY = yVector / magnitude;
-            _x = _x + (unitVectorX * _speed);
-            _y = _y - (unitVectorY * _speed);
+            yVector = Math.Cos(_oldRotation);            
+            _x = _x + (xVector * _speed);
+            _y = _y - (yVector * _speed);
+            
         }
         private void Move() 
         {
             xVector = Math.Sin(_rotation);
-            yVector = Math.Cos(_rotation);
-            magnitude = Math.Sqrt(xVector * xVector + yVector * yVector);
-            unitVectorX = xVector / magnitude;
-            unitVectorY = yVector / magnitude;
-            _x = _x + (unitVectorX * _speed);
-            _y = _y - (unitVectorY * _speed);
+            yVector = Math.Cos(_rotation);           
+            _x = _x + (xVector * _speed);
+            _y = _y - (yVector * _speed);
             if (_thrustParticles.Count == 50) 
             {
                 _thrustParticles.RemoveAt(0);
             }
-            //thrustParticles[nextThustIndex].Spawn(X, Y);
+            
 
         }
         private void Shoot() 
@@ -184,8 +178,9 @@ namespace Sprack
         public void Resurrect() 
         {
             _shipState = state.alive;
-            _x = 500;
-            _y = 500;
+            _x = 350;
+            _y = 350;
+            _speed = 0;
             _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
         }
         public bool CheckIfShipIsDead() 
@@ -203,29 +198,9 @@ namespace Sprack
                 return false;
             }
         }
+        private void Dash() 
+        {
+            //Dash to the side when you dont have time to rotate and accelerate 
+        }
     }    
 }
-/*  if (_tickSinceLastTeleport > 30) 
-            {
-                if (_shipBox.Intersects(_topRectangle))
-                {
-                    _y = 705;
-                    _tickSinceLastTeleport = 0;
-                }
-                else if (_shipBox.Intersects(_bottomRectangle))
-                {
-                    _y = 5;
-                    _tickSinceLastTeleport = 0;
-                }
-                else if (_shipBox.Intersects(_leftRectangle)) 
-                {
-                    _x = 705;
-                    _tickSinceLastTeleport = 0;                   
-                }
-                else if (_shipBox.Intersects(_rightRectangle)) 
-                {
-                    _x = 5;
-                    _tickSinceLastTeleport = 0;
-                }
-                
-            }*/

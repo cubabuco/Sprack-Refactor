@@ -34,7 +34,7 @@ namespace Sprack
                 _y = _y - (_unitVectorY * _currentSpeed);
                 _bulletBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 5, 5);
             }
-            if (_x > 1000 || _x < 0 && _y > 1000 || _y < 0 && _Current != State.sleep)
+            if (_x > 700 || _x < 0 && _y > 700 || _y < 0 && _Current != State.sleep)
             {
                 PutToSleep();
             }

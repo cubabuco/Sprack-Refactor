@@ -21,7 +21,7 @@ namespace Sprack
         private Rectangle titleDrawRectanlge;
         private Rectangle titleRectangle = new Rectangle(94, 94, 521, 128);
         private Rectangle _OrangeExpParticle = new Rectangle(19, 0, 1, 1);       
-        private int _titleTime = 0;
+        private int _titleTime = 0;       
         public Asteroid[] _asteroids = new Asteroid[20];
         public Star[] _stars = new Star[100];
         GameController gameController = new GameController();
@@ -78,12 +78,13 @@ namespace Sprack
             }
             foreach (Asteroid Asteroid in _asteroids)//ASTEROIDS
             {
-                _spriteBatch.Draw(MainSpritesheet, Asteroid._collisionBox, asteroidDrawRectangle, Color.White, Asteroid._spinning, Asteroid._rotationOrigin, effect, depth);
+                _spriteBatch.Draw(MainSpritesheet, Asteroid._collisionBox, asteroidDrawRectangle, Color.White, 0, Asteroid._rotationOrigin, effect, depth);
                 if (Asteroid._explosion._active == true) 
                 {
                     _spriteBatch.Draw(MainSpritesheet, Asteroid._explosion._rectangle, Asteroid._explosion._drawRectangle, Color.White, Asteroid._explosion._rotation, Asteroid._rotationOrigin, effect, depth);
                 }
-            }                      
+            }
+            _spriteBatch.Draw(MainSpritesheet, gameController.UFO._rectangle, gameController.UFO._drawRectangle, Color.White);
             if (gameController.CurrentGameState == GameController.gameState.menu ) 
             {               
                 _spriteBatch.DrawString(Font, "Highscore:" + gameController.Highscore._score, new Vector2(164, 125), Color.White);
