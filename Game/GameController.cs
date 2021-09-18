@@ -13,6 +13,7 @@ namespace Sprack
 {
     public class GameController
     {
+        private bool _asteroids = true;
         private Random random = new Random();
         private int frame;
         public Ship ship = new Ship();
@@ -39,7 +40,15 @@ namespace Sprack
                 {
                     ship.CheckUserInput(asteroids, _topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
                 }
-                UpdateAsteroids(asteroids, ship._shipBullets);
+                if (_asteroids) 
+                {
+                    UpdateAsteroids(asteroids, ship._shipBullets);
+                }
+                if (Keyboard.GetState().IsKeyDown(Keys.P)) 
+                {
+                    _asteroids = false;
+                    KillAllAsteroids(asteroids);
+                }               
                 foreach (Bullet bullet in ship._shipBullets)
                 {
                     bullet.Behaviour();
@@ -141,30 +150,44 @@ namespace Sprack
         }
         private void SpawnAsteroidWave(int currentlyAliveBig, int _localdifficulty, Asteroid[] asteroids) 
         {
-            for (int i = 0; i < _difficulties[_localDifficulty]; i++)
+            if (_asteroids) 
             {
-                asteroids[i].Spawn(ship._x, ship._y);              
+                for (int i = 0; i < _difficulties[_localDifficulty]; i++)
+                {
+                    asteroids[i].Spawn(ship._x, ship._y);
+                }
+            }
+        }
+        private void KillAllAsteroids(Asteroid[] asteroids) 
+        {
+            foreach (Asteroid asteroid in asteroids) 
+            {
+                asteroid._currentState = Asteroid.State.dead;
+                asteroid.Reset();
             }
         }
         private void ufoUpdate() 
         {
-            UFO.Spawn();
-            if (_localDifficulty > 3 && UFO.CurrentState == UFO.State.dead) 
+            UFO.Behaviour(ship._shipBullets, ship._x, ship._y);
+            if (Keyboard.GetState().IsKeyDown(Keys.U)) 
             {
-                if (random.Next(0, 1) == 1) 
+                UFO.Spawn();
+                if (_localDifficulty >= 0 && UFO.CurrentState == UFO.State.dead)
                 {
-                    UFO.Spawn();
-                   
+                    if (random.Next(0, 10) == 10)
+                    {
+                        UFO.Spawn();
+                    }
                 }
             }
         }
         private void CalculateScore() 
         {
-            CurrentScore._score += Convert.ToInt32(_localDifficulty*1);
+            CurrentScore._score++;
         }
         private void WriteHighscore() 
         {
-            string _fileName = "C:\\Users\\" + _windowsUserName + "\\Documents\\save.json";           
+            string _fileName = "C:\\Users\\" + _windowsUserName + "\\Documents\\SprackSavefileDoNotTouch.json";           
             _highScore = JsonSerializer.Serialize(Highscore);
             File.WriteAllText(_fileName, _highScore);
         }
@@ -191,7 +214,7 @@ namespace Sprack
         }
         private void CreateSaveFile() 
         {
-            var myFile = File.Create(_savefileName); //Makes and "opens" savefile in the event that it dosent exist on the computer that is running this program.
+            FileStream myFile = File.Create(_savefileName); //Makes and "opens" savefile in the event that it dosent exist on the computer that is running this program.
             myFile.Close();                          //The file then has to be closed otherwise an error is thrown by the second next line since it cant write to the file if it is open.
             _highScore = JsonSerializer.Serialize(Highscore);
             File.WriteAllText(_savefileName, _highScore);
