@@ -35,7 +35,7 @@ namespace Sprack
         {
             frame++;
             if (CurrentGameState == gameState.inGame)
-            {
+            {                           
                 if (ship._shipState != Ship.state.dead)
                 {
                     ship.CheckUserInput(asteroids, _topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
@@ -73,6 +73,7 @@ namespace Sprack
                     }
                 }
                 ufoUpdate();
+                
                 if (ship.CheckIfShipIsDead() == true)
                 {
                     CurrentGameState = gameState.menu;
@@ -119,6 +120,7 @@ namespace Sprack
             {
                 star.Behaviour();
             }
+            RocketsUpdate();
         }
         private void UpdateAsteroids(Asteroid[] asteroids, Bullet[] bullets)
         {
@@ -181,13 +183,27 @@ namespace Sprack
                 }
             }
         }
+        private void RocketsUpdate() 
+        {
+            if (frame == 1000)
+            {
+                UFO.rockets[0].Spawn(UFO._x, UFO._y, ship._x, ship._y);
+            }
+            foreach (Rocket rocket in UFO.rockets)
+            {
+                if (rocket._alive) 
+                {
+                    rocket.Behaviour();
+                }
+            }
+        }
         private void CalculateScore() 
         {
             CurrentScore._score++;
         }
         private void WriteHighscore() 
         {
-            string _fileName = "C:\\Users\\" + _windowsUserName + "\\Documents\\SprackSavefileDoNotTouch.json";           
+            string _fileName = "C:\\Users\\" + _windowsUserName + "\\Documents\\save.json";           
             _highScore = JsonSerializer.Serialize(Highscore);
             File.WriteAllText(_fileName, _highScore);
         }

@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 
 namespace Sprack
-{
+{ //24 NOV 2020 - ???
     public class Game1 : Game
     {
         private GraphicsDeviceManager _graphics;
@@ -83,6 +83,10 @@ namespace Sprack
                 {
                     _spriteBatch.Draw(MainSpritesheet, Asteroid._explosion._rectangle, Asteroid._explosion._drawRectangle, Color.White, Asteroid._explosion._rotation, Asteroid._rotationOrigin, effect, depth);
                 }
+            }
+            foreach (Rocket rocket in gameController.UFO.rockets) 
+            {
+                _spriteBatch.Draw(MainSpritesheet, rocket._positionBox, rocket._drawRectangle, Color.White, rocket._rotation, rocket._rotaionOrigin, effect, depth);
             }
             _spriteBatch.Draw(MainSpritesheet, gameController.UFO._rectangle, gameController.UFO._drawRectangle, Color.White);
             if (gameController.CurrentGameState == GameController.gameState.menu ) 

@@ -8,7 +8,14 @@ namespace Sprack
 {
     public class UFO
     {
-        
+        public UFO() 
+        {
+            for (int i = 0; i < 4; i++) 
+            {
+                Rocket rocket = new Rocket();
+                rockets[i] = rocket;
+            }
+        }
         public Rocket[] rockets = new Rocket[4];
         Random random = new Random();
         public double _x = -100, _y = -100;
@@ -24,7 +31,7 @@ namespace Sprack
         public void Spawn() 
         {
             _y = random.Next(75, 625);
-            _x = 500;           
+            _x = -64;           
             CurrentState = State.aliveLeft;
         }
         public void Behaviour(Bullet[] bullets, double shipX, double shipY) 
@@ -72,14 +79,14 @@ namespace Sprack
         {
             if (shipX > _x) 
             {
-                if (_xSpeed < 5f) 
+                if (_xSpeed < 3.5f) 
                 {
                     _xSpeed += _xAccelerationAmount;
                 }
             }
             else if (shipX < _x) 
             {
-                if (_xSpeed > -5f) 
+                if (_xSpeed > -3.5f) 
                 {
                     _xSpeed -= _xAccelerationAmount;
                 }
