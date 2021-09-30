@@ -59,6 +59,7 @@ namespace Sprack
                 }
                 foreach (Asteroid asteroid in asteroids)
                 {
+                    
                     if (asteroid._currentState == Asteroid.State.alive)
                     {
                         asteroid.Behaviour(ref ship._shipBullets);
@@ -81,6 +82,10 @@ namespace Sprack
             }
             else if (CurrentGameState == gameState.menu)
             {
+                foreach (Bullet bullet in ship._shipBullets)
+                {
+                    bullet.Behaviour();
+                }
                 ReadHighscore();
                 ManageScore();
                 if (Keyboard.GetState().IsKeyDown(Keys.Y))
