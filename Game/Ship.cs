@@ -54,12 +54,12 @@ namespace Sprack
             }
             if (Keyboard.GetState().IsKeyDown(Keys.D) && Keyboard.GetState().IsKeyDown(Keys.W) == false)
             {                
-                _rotation += 0.05f;
+                _rotation += 0.07f;
                 
             }
             else if (Keyboard.GetState().IsKeyDown(Keys.A) && Keyboard.GetState().IsKeyDown(Keys.W) == false) 
             {               
-                _rotation -= 0.05f;
+                _rotation -= 0.07f;
                 
             }
             
