@@ -1,2 +1,3 @@
 # Sprack
-This is an Asteroids "clone" created with the Monogame framework.
+Asteroids clone using monogame framework. <br>
+Never finished...
