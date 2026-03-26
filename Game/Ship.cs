@@ -1,206 +1,197 @@
-﻿using Microsoft.Xna.Framework;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Text;
-using Sprack;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
-using System.Diagnostics;
-using Microsoft.Xna.Framework.Graphics;
-using System.Diagnostics.Tracing;
-using Microsoft.VisualBasic.FileIO;
 
-namespace Sprack
+namespace Sprack.Game
 {
     //The Players ship.
-    public class Ship
+    public class Ship : Sprite
     {
+        public override Rectangle Shape => ShipShape;
+
+        private static readonly Rectangle ShipShape =
+            new Rectangle(0, 0, 8, 8);
+        public override Rectangle HitBox =>
+            new Rectangle(Convert.ToInt32(XPosition), Convert.ToInt32(YPosition), 32, 32);
+
+        public override Vector2 RotationOrigin => RotationOriginSpin;
+
+        private static readonly Vector2 RotationOriginSpin =
+            new Vector2(4, 4);
+
         public Ship()
         {
-            _shipState = state.alive;
+            XPosition = 350;
+            YPosition = 350;
+            ShipState = State.alive;
             for (int i = 0; i < 30; i++)
             {
                 Bullet bullet = new Bullet();
-                _shipBullets[i] = bullet;
-            }            
-            this._rotationOrigin = new Vector2(4, 4);
+                ShipBullets[i] = bullet;
+            }
         }
-        public double _x = 350;
-        public double _y = 350;
-        public Bullet[] _shipBullets = new Bullet[30];
-        public List<ThrustParticle> _thrustParticles = new List<ThrustParticle>();
-        private int _nextBulletIndex = 0;                //Keeps track of what bullet to fire from the shipBullets array
+        
+        public Bullet[] ShipBullets = new Bullet[30];
+        public List<ThrustParticle> ThrustParticles = new List<ThrustParticle>();
+        private int _nextBulletIndex;                //Keeps track of what bullet to fire from the shipBullets array
         private int _localTick;
         private int _bulletTick;
         private int _tickSinceLastTeleport;
-        public enum state {dead, alive, waiting};
-        public state _shipState;
-        public Single _rotation = 0.0f;
-        private Single _oldRotation = 0.0f;       
-        public Vector2 _rotationOrigin;    
-        public Rectangle _shipBox;        
-        private double xVector;
-        private double yVector;        
+        
+        public State ShipState;
+        private Single _oldRotation;
+        private double _xVector;
+        private double _yVector;
         private double _speed;
-        private double _maxSpeed = 10.0f;
-        private double _spaceResistance = 0.02f;
-        public Explosion _explosion = new Explosion();
-        public void CheckUserInput(Asteroid[] asteroids, Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
+        private const double MaxSpeed = 10.0f;
+        private const double SpaceResistance = 0.02f;
+        
+        public void CheckUserInput(Asteroid[] asteroids, Rectangle topRectangle, Rectangle bottomRectangle, Rectangle leftRectangle, Rectangle rightRectangle)
         {
             _localTick++;
-            if (_rotation >= 6.3f)
+            if (Rotation >= 6.3f)
             {
-                _rotation = 0.0f;
+                Rotation = 0.0f;
             }
-            if (Keyboard.GetState().IsKeyDown(Keys.D) && Keyboard.GetState().IsKeyDown(Keys.W) == false)
-            {                
-                _rotation += 0.07f;
-                
+            if (Keyboard.GetState().IsKeyDown(Keys.D) && !Keyboard.GetState().IsKeyDown(Keys.W))
+            {
+                Rotation += 0.07f;
             }
-            else if (Keyboard.GetState().IsKeyDown(Keys.A) && Keyboard.GetState().IsKeyDown(Keys.W) == false) 
-            {               
-                _rotation -= 0.07f;
-                
+            else if (Keyboard.GetState().IsKeyDown(Keys.A) && !Keyboard.GetState().IsKeyDown(Keys.W))
+            {
+                Rotation -= 0.07f;
             }
-            
+
             if (Keyboard.GetState().IsKeyDown(Keys.W))
             {
-                if (_oldRotation != _rotation) 
+                if (Math.Abs(_oldRotation - Rotation) > 0.01)
                 {
                     _speed = 0;
                 }
-                _oldRotation = _rotation;
-                if (_speed < _maxSpeed) 
+                _oldRotation = Rotation;
+                if (_speed < MaxSpeed)
                 {
                     _speed += 0.15f;
-                }             
+                }
                 Move();
                 ThrustParticle thrustParticle = new ThrustParticle();
-                _thrustParticles.Add(thrustParticle);
-                thrustParticle.Spawn(_x, _y);
+                ThrustParticles.Add(thrustParticle);
+                thrustParticle.Spawn(XPosition, YPosition);
             }
-            else if (Keyboard.GetState().IsKeyDown(Keys.W) == false) 
+            else if (!Keyboard.GetState().IsKeyDown(Keys.W))
             {
                 Drift();
-                if (_speed >= 0)                     
-                {                               
-                    _speed -= _spaceResistance;
-                }                     
+                if (_speed >= 0)
+                {
+                    _speed -= SpaceResistance;
+                }
                 else if (_speed < 1.2f && _speed != 0)
                 {
-                    _speed -= _spaceResistance * _speed;
+                    _speed -= SpaceResistance * _speed;
                 }
             }
-            if (Keyboard.GetState().IsKeyDown(Keys.Space) && _bulletTick + 25 < _localTick) 
+            if (Keyboard.GetState().IsKeyDown(Keys.Space) && _bulletTick + 25 < _localTick)
             {
                 _bulletTick = _localTick;
                 Shoot();
             }
             CheckCollision(asteroids);
-            Teleport(_topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
+            Teleport();
             _tickSinceLastTeleport++;
         }
+
         public void CheckCollision(Asteroid[] asteroids)
         {
-            _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
-            foreach (Asteroid asteroid in asteroids) 
+            foreach (var asteroid in asteroids)
             {
-                if (this._shipBox.Intersects(asteroid._collisionBox)) 
+                if (HitBox.Intersects(asteroid.HitBox))
                 {
                     ShipDie();
                 }
-            }            
-        }
-        private void Drift() 
-        {
-            xVector = Math.Sin(_oldRotation);
-            yVector = Math.Cos(_oldRotation);            
-            _x = _x + (xVector * _speed);
-            _y = _y - (yVector * _speed);
-            
-        }
-        private void Move() 
-        {
-            xVector = Math.Sin(_rotation);
-            yVector = Math.Cos(_rotation);           
-            _x = _x + (xVector * _speed);
-            _y = _y - (yVector * _speed);
-            if (_thrustParticles.Count == 50) 
-            {
-                _thrustParticles.RemoveAt(0);
             }
-            
+        }
+
+        private void Drift()
+        {
+            _xVector = Math.Sin(_oldRotation);
+            _yVector = Math.Cos(_oldRotation);
+            XPosition += _xVector * _speed;
+            YPosition -= _yVector * _speed;
 
         }
-        private void Shoot() 
+
+        private void Move()
         {
-            if (_nextBulletIndex == _shipBullets.Length) 
+            _xVector = Math.Sin(Rotation);
+            _yVector = Math.Cos(Rotation);
+            XPosition += _xVector * _speed;
+            YPosition -= _yVector * _speed;
+            if (ThrustParticles.Count == 50)
+            {
+                ThrustParticles.RemoveAt(0);
+            }
+        }
+
+        private void Shoot()
+        {
+            if (_nextBulletIndex == ShipBullets.Length)
             {
                 _nextBulletIndex = 0;
             }
-            _shipBullets[_nextBulletIndex].Shoot(ref _rotation, ref _speed, ref _x, ref _y);
+            ShipBullets[_nextBulletIndex].Shoot(Rotation, ref _speed, XPosition, YPosition);
             _nextBulletIndex++;
         }
-        private void ShipDie() 
+
+        private void ShipDie()
         {
-            _shipState = state.dead;            
-            _x = -1000;
-            _y = -1000;
-            _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
-           
+            ShipState = State.dead;
+            XPosition = -1000;
+            YPosition = -1000;
         }
-        private void Teleport(Rectangle _topRectangle, Rectangle _bottomRectangle, Rectangle _leftRectangle, Rectangle _rightRectangle) 
+
+        private void Teleport()
         {
             if (_tickSinceLastTeleport > 60)
             {
-                if (_x < -23)
+                if (XPosition < -23)
                 {
-                    _x = 723;
+                    XPosition = 723;
                     _tickSinceLastTeleport = 0;
                 }
-                else if (_x > 723)
+                else if (XPosition > 723)
                 {
-                    _x = -23;
+                    XPosition = -23;
                     _tickSinceLastTeleport = 0;
                 }
-                if (_y < -23)
+                if (YPosition < -23)
                 {
-                    _y = 723;
+                    YPosition = 723;
                     _tickSinceLastTeleport = 0;
                 }
-                else if (_y > 723)
+                else if (YPosition > 723)
                 {
-                    _y = -23;
+                    YPosition = -23;
                     _tickSinceLastTeleport = 0;
                 }
             }
         }
-        public void Resurrect() 
+
+        public void Resurrect()
         {
-            _shipState = state.alive;
-            _x = 350;
-            _y = 350;
+            ShipState = State.alive;
+            XPosition = 350;
+            YPosition = 350;
             _speed = 0;
-            _shipBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 32, 32);
         }
-        public bool CheckIfShipIsDead() 
+
+        public bool CheckIfShipIsDead()
         {
-            if (_shipState == state.alive) 
-            {
-                return false;
-            }
-            else if (_shipState == state.dead) 
+            if (ShipState == State.dead)
             {
                 return true;
             }
-            else 
-            {
-                return false;
-            }
+            return false;
         }
-        private void Dash() 
-        {
-            //Dash to the side when you dont have time to rotate and accelerate 
-        }
-    }    
+    }
 }

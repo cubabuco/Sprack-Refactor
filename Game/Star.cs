@@ -1,34 +1,39 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using Microsoft.Xna.Framework;
-using Sprack;
 
-namespace Sprack
+namespace Sprack.Game
 {
-    public class Star
+    public class Star : Sprite
     {
-        public Rectangle _hitBox;
-        public Rectangle drawRectangle = new Rectangle(23, 5, 1, 1);
-        public double _x;
-        public double _y;
-        private double _speed;
-        private Random random = new Random();
-        public Star() 
+        public override Rectangle Shape => StarShape;
+
+        private static readonly Rectangle StarShape =
+            new Rectangle(23, 5, 1, 1);
+
+        public override Rectangle HitBox =>
+            new Rectangle(Convert.ToInt32(XPosition), Convert.ToInt32(YPosition), 4, 4);
+
+        public override Vector2 RotationOrigin => RotationOriginSpin;
+
+        private static readonly Vector2 RotationOriginSpin =
+            new Vector2(0, 0);
+
+        private readonly double _speed;
+        private readonly Random _random = new Random();
+
+        public Star()
         {
-            _speed = random.NextDouble() + random.Next(1, 3);
-            _x = random.Next(0, 700);
-            
-        }
-        public void Behaviour() 
-        {
-            _x += _speed;
-            if (_x > 700) 
-            {
-                _x = -2;
-            }
-            _hitBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 4, 4);
+            _speed = _random.NextDouble() + _random.Next(1, 3);
+            XPosition = _random.Next(0, 700);
         }
 
+        public void Behaviour()
+        {
+            XPosition += _speed;
+            if (XPosition > 700)
+            {
+                XPosition = -2;
+            }
+        }
     }
 }

@@ -1,14 +1,15 @@
 ﻿using System;
+using Sprack.Game;
 
-namespace Game_Game
+namespace Sprack
 {
     public static class Program
     {
         [STAThread]
         static void Main()
         {
-            using (var game = new Sprack.Game1())
-                game.Run();
+            using var game = new Game1();
+            game.Run();
         }
     }
 }

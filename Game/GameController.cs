@@ -1,127 +1,130 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Text.Json;
-using System.Diagnostics;
-using SharpDX.Direct2D1;
-using Sprack;
-using Microsoft.Xna.Framework;
 using System.IO;
+using System.Text.Json;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
-namespace Sprack
+namespace Sprack.Game
 {
     public class GameController
     {
+        public GameController()
+        {
+            Ship = new Ship();
+            Ufo = new Ufo(Ship);
+        }
+
         private bool _asteroids = true;
-        private Random random = new Random();
-        private int frame;
-        public Ship ship = new Ship();
-        public UFO UFO = new UFO();
+        private readonly Random _random = new Random();
+        private int _frame;
+        
+        public Ship Ship;
+        public Ufo Ufo;
+
         private string _savefileName;
-        public string _highScore;
-        private string _windowsUserName = Environment.UserName;
-        public Score CurrentScore = new Score();
-        public Score Highscore = new Score();
-        private readonly int[] _difficulties = new int[15] { 0, 3, 4, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 10, 10};
-        private int _localDifficulty = 0;
+        private string _highScore;
+        private readonly string _windowsUserName = Environment.UserName;
+        public Record CurrentRecord = new Record();
+        public Record HighRecord = new Record();
+        private readonly int[] _difficulties = new int[] { 0, 3, 4, 4, 4, 5, 5, 6, 6, 6, 7, 7, 7, 10, 10 };
+        private int _localDifficulty;
         private readonly Rectangle _topRectangle = new Rectangle(-46, -146, 792, 100);
         private readonly Rectangle _bottomRectangle = new Rectangle(-46, 746, 792, 100);
         private readonly Rectangle _leftRectangle = new Rectangle(-146, -46, 100, 792);
         private readonly Rectangle _rightRectangle = new Rectangle(746, 46, 100, 792);
-        public enum gameState { menu, inGame, firstMenu }
-        public gameState CurrentGameState = gameState.firstMenu;
-        public void Update(ref Ship ship, ref Asteroid[] asteroids, Star[] _stars)
+        
+        public GameState CurrentGameState = GameState.firstMenu;
+        public void Update(ref Ship ship, Asteroid[] asteroids, Star[] stars)
         {
-            frame++;
-            if (CurrentGameState == gameState.inGame)
-            {                           
-                if (ship._shipState != Ship.state.dead)
+            _frame++;
+            if (CurrentGameState == GameState.inGame)
+            {
+                if (ship.ShipState != State.dead)
                 {
                     ship.CheckUserInput(asteroids, _topRectangle, _bottomRectangle, _leftRectangle, _rightRectangle);
                 }
-                if (_asteroids) 
+                if (_asteroids)
                 {
-                    UpdateAsteroids(asteroids, ship._shipBullets);
+                    UpdateAsteroids(asteroids, ship.ShipBullets);
                 }
-                if (Keyboard.GetState().IsKeyDown(Keys.P)) 
+                if (Keyboard.GetState().IsKeyDown(Keys.P))
                 {
                     _asteroids = false;
                     KillAllAsteroids(asteroids);
-                }               
-                foreach (Bullet bullet in ship._shipBullets)
+                }
+                foreach (Bullet bullet in ship.ShipBullets)
                 {
                     bullet.Behaviour();
                 }
-                foreach (ThrustParticle thrustParticle in ship._thrustParticles)
+                foreach (ThrustParticle thrustParticle in ship.ThrustParticles)
                 {
                     thrustParticle.Behaviour();
                 }
                 foreach (Asteroid asteroid in asteroids)
                 {
-                    
-                    if (asteroid._currentState == Asteroid.State.alive)
+
+                    if (asteroid.CurrentState == State.alive)
                     {
-                        asteroid.Behaviour(ref ship._shipBullets);
-                        if (asteroid._wasAlivePreviousFrame) 
+                        asteroid.Behaviour(ref ship.ShipBullets);
+                        if (asteroid.WasAlivePreviousFrame)
                         {
                             CalculateScore();
                         }
                     }
-                    else if (asteroid._currentState != Asteroid.State.alive) 
+                    else if (asteroid.CurrentState != State.alive)
                     {
-                        asteroid._explosion.Behaviour();
+                        asteroid.Explosion.Behaviour();
                     }
                 }
-                ufoUpdate();
-                
-                if (ship.CheckIfShipIsDead() == true)
+                UfoUpdate();
+
+                if (ship.CheckIfShipIsDead())
                 {
-                    CurrentGameState = gameState.menu;
+                    CurrentGameState = GameState.menu;
                 }
             }
-            else if (CurrentGameState == gameState.menu)
+            else if (CurrentGameState == GameState.menu)
             {
-                foreach (Bullet bullet in ship._shipBullets)
+                foreach (Bullet bullet in ship.ShipBullets)
                 {
                     bullet.Behaviour();
                 }
-                ReadHighscore();
+                ReadHighScore();
                 ManageScore();
                 if (Keyboard.GetState().IsKeyDown(Keys.Y))
                 {
-                    
+
                     ship.Resurrect();
                     ResetAsteroids(asteroids);
-                    CurrentScore._score = 0;
-                    CurrentGameState = gameState.inGame;
+                    CurrentRecord.Score = 0;
+                    CurrentGameState = GameState.inGame;
                 }
                 else if (Keyboard.GetState().IsKeyDown(Keys.N))
-                {                   
-                    WriteHighscore();
+                {
+                    WriteHighScore();
                     Environment.Exit(1);
                 }
                 foreach (Asteroid asteroid in asteroids)
                 {
-                    if (asteroid._currentState == Asteroid.State.alive)
+                    if (asteroid.CurrentState == State.alive)
                     {
-                        asteroid.Behaviour(ref ship._shipBullets);
+                        asteroid.Behaviour(ref ship.ShipBullets);
                     }
-                }               
+                }
             }
-            else if (CurrentGameState == gameState.firstMenu)
+            else if (CurrentGameState == GameState.firstMenu)
             {
-                ReadHighscore();
-                if (Keyboard.GetState().IsKeyDown(Keys.Y)) 
+                ReadHighScore();
+                if (Keyboard.GetState().IsKeyDown(Keys.Y))
                 {
-                    CurrentGameState = gameState.inGame;
+                    CurrentGameState = GameState.inGame;
                 }
                 else if (Keyboard.GetState().IsKeyDown(Keys.N))
                 {
                     Environment.Exit(1);
                 }
             }
-            foreach (Star star in _stars) 
+            foreach (var star in stars)
             {
                 star.Behaviour();
             }
@@ -130,10 +133,10 @@ namespace Sprack
         private void UpdateAsteroids(Asteroid[] asteroids, Bullet[] bullets)
         {
             int currentlyAlive = 0;
-            for (int i = 0; i < asteroids.Length; i++)
+            foreach (var asteroid in asteroids)
             {
-                asteroids[i].Behaviour(ref bullets);
-                if (asteroids[i]._currentState == Asteroid.State.alive) //Check how many live asteroids there are.
+                asteroid.Behaviour(ref bullets);
+                if (asteroid.CurrentState == State.alive) //Check how many live asteroids there are.
                 {
                     currentlyAlive++;
                 }
@@ -144,101 +147,93 @@ namespace Sprack
                 {
                     _localDifficulty++;
                 }
-                SpawnAsteroidWave(currentlyAlive, _localDifficulty, asteroids);
+                SpawnAsteroidWave(asteroids);
             }
         }
         private void ResetAsteroids(Asteroid[] asteroids)
         {
             _localDifficulty = 0;
-            foreach (Asteroid asteroid in asteroids) 
+            foreach (Asteroid asteroid in asteroids)
             {
                 asteroid.Reset();
             }
         }
-        private void SpawnAsteroidWave(int currentlyAliveBig, int _localdifficulty, Asteroid[] asteroids) 
+        private void SpawnAsteroidWave(Asteroid[] asteroids)
         {
-            if (_asteroids) 
+            if (_asteroids)
             {
                 for (int i = 0; i < _difficulties[_localDifficulty]; i++)
                 {
-                    asteroids[i].Spawn(ship._x, ship._y);
+                    asteroids[i].Spawn(Ship.XPosition, Ship.YPosition);
                 }
             }
         }
-        private void KillAllAsteroids(Asteroid[] asteroids) 
+        private void KillAllAsteroids(Asteroid[] asteroids)
         {
-            foreach (Asteroid asteroid in asteroids) 
+            foreach (Asteroid asteroid in asteroids)
             {
-                asteroid._currentState = Asteroid.State.dead;
+                asteroid.CurrentState = State.dead;
                 asteroid.Reset();
             }
         }
-        private void ufoUpdate() 
+        private void UfoUpdate()
         {
-            UFO.Behaviour(ship._shipBullets, ship._x, ship._y);
-            if (Keyboard.GetState().IsKeyDown(Keys.U)) 
+            Ufo.Behaviour(Ship.ShipBullets, Ship.XPosition, Ship.YPosition);
+            if (Keyboard.GetState().IsKeyDown(Keys.U))
             {
-                UFO.Spawn();
-                if (_localDifficulty >= 0 && UFO.CurrentState == UFO.State.dead)
+                Ufo.Spawn();
+                if (_localDifficulty >= 0 && Ufo.CurrentState == State.dead)
                 {
-                    if (random.Next(0, 10) == 10)
+                    if (_random.Next(0, 10) == 10)
                     {
-                        UFO.Spawn();
+                        Ufo.Spawn();
                     }
                 }
             }
         }
-        private void RocketsUpdate() 
+        private void RocketsUpdate()
         {
-            if (frame == 1000)
+            if (_frame == 1000)
             {
-                UFO.rockets[0].Spawn(UFO._x, UFO._y, ship._x, ship._y);
-            }
-            foreach (Rocket rocket in UFO.rockets)
-            {
-                if (rocket._alive) 
-                {
-                    rocket.Behaviour();
-                }
+                Ufo.Rockets[0].Spawn(Ufo.XPosition, Ufo.YPosition, Ship.XPosition, Ship.YPosition);
             }
         }
-        private void CalculateScore() 
+        private void CalculateScore()
         {
-            CurrentScore._score++;
+            CurrentRecord.Score++;
         }
-        private void WriteHighscore() 
+        private void WriteHighScore()
         {
-            string _fileName = "C:\\Users\\" + _windowsUserName + "\\Documents\\save.json";           
-            _highScore = JsonSerializer.Serialize(Highscore);
-            File.WriteAllText(_fileName, _highScore);
+            string fileName = "C:\\Users\\" + _windowsUserName + "\\Documents\\save.json";
+            _highScore = JsonSerializer.Serialize(HighRecord);
+            File.WriteAllText(fileName, _highScore);
         }
-        private void ReadHighscore() 
+        private void ReadHighScore()
         {
-            string _windowsUserName = Environment.UserName;
             _savefileName = "C:\\Users\\" + this._windowsUserName + "\\Documents\\save.json";
-            if (File.Exists(_savefileName) == false)
+            if (!File.Exists(_savefileName))
             {
                 CreateSaveFile();
-            }                              
-            _highScore = File.ReadAllText(_savefileName);
-            Highscore = JsonSerializer.Deserialize<Score>(_highScore);
-        }
-        private void ManageScore() 
-        {
-            if (CurrentScore._score > Highscore._score)
-            {
-                Highscore._score = CurrentScore._score;
-                WriteHighscore();
             }
-            else if (CurrentScore._score < Highscore._score)
-            { }   
+            _highScore = File.ReadAllText(_savefileName);
+            HighRecord = JsonSerializer.Deserialize<Record>(_highScore);
         }
-        private void CreateSaveFile() 
+        private void ManageScore()
         {
-            FileStream myFile = File.Create(_savefileName); //Makes and "opens" savefile in the event that it dosent exist on the computer that is running this program.
+            if (CurrentRecord.Score > HighRecord.Score)
+            {
+                HighRecord.Score = CurrentRecord.Score;
+                WriteHighScore();
+            }
+            else if (CurrentRecord.Score < HighRecord.Score)
+            { }
+        }
+        private void CreateSaveFile()
+        {
+            FileStream myFile = File.Create(_savefileName); //Makes and "opens" savefile in the event that it does not exist on the computer that is running this program.
             myFile.Close();                          //The file then has to be closed otherwise an error is thrown by the second next line since it cant write to the file if it is open.
-            _highScore = JsonSerializer.Serialize(Highscore);
+            _highScore = JsonSerializer.Serialize(HighRecord);
             File.WriteAllText(_savefileName, _highScore);
         }
     }
-}   
+}

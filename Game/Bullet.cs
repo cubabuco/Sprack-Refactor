@@ -1,19 +1,23 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Text;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using SharpDX.Direct3D9;
-using Sprack;
 
-namespace Sprack
+namespace Sprack.Game
 {
     //Bullets shot by the players spaceship.
-    public class Bullet
-    {        
-        public double _x;
-        public double _y;
+    public class Bullet : Sprite
+    {
+        public override Rectangle Shape => BulletShape;
+
+        private static readonly Rectangle BulletShape =
+            new Rectangle(9, 0, 1, 3);
+        public override Rectangle HitBox =>
+            new Rectangle(Convert.ToInt32(XPosition), Convert.ToInt32(YPosition), 5, 5);
+
+        public override Vector2 RotationOrigin => RotationOriginSpin;
+
+        private static readonly Vector2 RotationOriginSpin =
+            new Vector2(0, 1);
+
         private double _xVector;
         private double _yVector;
         private double _magnitude;
@@ -21,44 +25,41 @@ namespace Sprack
         private double _unitVectorY;
         private readonly double _baseSpeed = 15.0f;
         private double _currentSpeed;
-        public Single _rotation;
-        public Vector2 _rotationOrigin = new Vector2(0, 1);
-        public Rectangle _bulletBox = new Rectangle();
-        private enum State { sleep, woke }
-        State _Current = State.sleep;
+
+        private State _current = State.dead;
+
         public void Behaviour()
         {
-            if (_Current == State.woke)
+            if (_current == State.alive)
             {
-                _x = _x + (_unitVectorX * _currentSpeed);
-                _y = _y - (_unitVectorY * _currentSpeed);
-                _bulletBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 5, 5);
+                XPosition += _unitVectorX * _currentSpeed;
+                YPosition -= _unitVectorY * _currentSpeed;
             }
-            if (_x > 700 || _x < 0 && _y > 700 || _y < 0 && _Current != State.sleep)
+            if (XPosition > 700 || XPosition < 0 && YPosition > 700 || YPosition < 0 && _current != State.dead)
             {
                 PutToSleep();
             }
         }
-        public void Shoot(ref Single shipRotation, ref double shipSpeed, ref double shipX, ref double shipY)
+
+        public void Shoot(Single shipRotation, ref double shipSpeed, double shipX, double shipY)
         {
-            _x = shipX;
-            _y = shipY;
-            _rotation = shipRotation;
-            _Current = State.woke;
+            XPosition = shipX;
+            YPosition = shipY;
+            Rotation = shipRotation;
+            _current = State.alive;
             _currentSpeed = shipSpeed + _baseSpeed;
-            _xVector = Math.Sin(_rotation);
-            _yVector = Math.Cos(_rotation);
+            _xVector = Math.Sin(Rotation);
+            _yVector = Math.Cos(Rotation);
             _magnitude = Math.Sqrt(_xVector * _xVector + _yVector * _yVector);
             _unitVectorX = _xVector / _magnitude;
             _unitVectorY = _yVector / _magnitude;
         }
-        public void PutToSleep() //This method is called from the asteroid class if the asteroid detects its own rectangle and the bullets rectangle intesecting.
+
+        public void PutToSleep() //This method is called from the asteroid class if the asteroid detects its own rectangle and the bullets rectangle intersecting.
         {
-            _Current = State.sleep;
-            _x = -1000;
-            _y = 0;
-            _bulletBox = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 5, 5);
+            _current = State.dead;
+            XPosition = -1000;
+            YPosition = 0;
         }
-        
     }
 }

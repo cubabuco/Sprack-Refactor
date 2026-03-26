@@ -1,138 +1,127 @@
-﻿using Microsoft.Xna.Framework;
+﻿using System;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 
-namespace Sprack
+namespace Sprack.Game
 { //24 NOV 2020 - ???
-    public class Game1 : Game
+    public class Game1 : Microsoft.Xna.Framework.Game
     {
-        private GraphicsDeviceManager _graphics;
         private SpriteBatch _spriteBatch;
-        public Vector2 SpawnPos;       
-        private SpriteEffects effect;
-        private float depth = 0;
-        private Texture2D MainSpritesheet;
-        private SpriteFont Font;
-        private Rectangle shipRectangle = new Rectangle(0, 0, 8, 8);
-        private Rectangle shipBulletRectangle = new Rectangle(9, 0, 1, 3);
-        private Rectangle bulletRectangle = new Rectangle(9, 0, 1, 3);
-        private Rectangle thrustRectangle = new Rectangle(16, 0, 3, 3);
-        private Rectangle asteroidDrawRectangle = new Rectangle(0, 8, 16, 16);
-        private Rectangle titleDrawRectanlge;
-        private Rectangle titleRectangle = new Rectangle(94, 94, 521, 128);
-        private Rectangle _OrangeExpParticle = new Rectangle(19, 0, 1, 1);       
-        private int _titleTime = 0;       
-        public Asteroid[] _asteroids = new Asteroid[20];
-        public Star[] _stars = new Star[100];
-        GameController gameController = new GameController();
-        private Random random = new Random();
+        private Texture2D _mainSpritesheet;
+        private SpriteFont _font;
+
+        private readonly Rectangle _titleRectangle = new Rectangle(94, 94, 521, 128);
+
+        private int _titleTime;
+        private readonly Asteroid[] _asteroids = new Asteroid[20];
+        private readonly Star[] _stars = new Star[100];
+        private readonly GameController _gameController = new GameController();
+        private readonly Random _random = new Random();
+
         public Game1()
         {
-            _graphics = new GraphicsDeviceManager(this);
+            var graphics = new GraphicsDeviceManager(this);
+
             Content.RootDirectory = "Content";
             IsMouseVisible = false;
-            _graphics.PreferredBackBufferWidth = 700;
-            _graphics.PreferredBackBufferHeight = 700;
-            effect = SpriteEffects.None;
-            _graphics.ApplyChanges();
-            for (int j = 0; j < 20; j++)
-            {            
+
+            graphics.PreferredBackBufferWidth = 700;
+            graphics.PreferredBackBufferHeight = 700;
+
+            graphics.ApplyChanges();
+
+            for (var j = 0; j < _asteroids.Length; j++)
+            {
                 _asteroids[j] = new Asteroid();
             }
-            for (int j = 0; j < 100; j++) 
+            for (var j = 0; j < _stars.Length; j++)
             {
-                _stars[j] = new Star();
-                _stars[j]._y = j * 7 + random.Next(0, 10);
+                _stars[j] = new Star
+                {
+                    YPosition = j * 7 + _random.Next(0, 10)
+                };
             }
         }
-        protected override void Initialize()
-        {
-            base.Initialize();
-        }
+
         protected override void LoadContent()
         {
             _spriteBatch = new SpriteBatch(GraphicsDevice);
-            MainSpritesheet = Content.Load<Texture2D>("Sprack Spritesheet");
-            Font = Content.Load<SpriteFont>("Score");
+            _mainSpritesheet = Content.Load<Texture2D>("Sprack Spritesheet");
+            _font = Content.Load<SpriteFont>("Score");
         }
+
         protected override void Update(GameTime gameTime)
         {
-            gameController.Update(ref gameController.ship, ref _asteroids, _stars);           
+            _gameController.Update(ref _gameController.Ship, _asteroids, _stars);
         }
+
         protected override void Draw(GameTime gameTime)
         {
-
             _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.Default, RasterizerState.CullCounterClockwise);
             GraphicsDevice.Clear(Color.Black);
-            foreach (Star star in _stars)
+
+            foreach (var star in _stars)
             {
-                _spriteBatch.Draw(MainSpritesheet, star._hitBox, star.drawRectangle, Color.White, 0, new Vector2(0, 0), effect, depth);
+                _spriteBatch.Draw(_mainSpritesheet, star.HitBox, star.Shape, star.Color, star.Rotation, star.RotationOrigin, star.Effect, star.Depth);
             }
-            foreach (ThrustParticle thrustParticle in gameController.ship._thrustParticles)//SHIPTHRUSTPARTICLES
+            foreach (var thrustParticle in _gameController.Ship.ThrustParticles)
             {
-                _spriteBatch.Draw(MainSpritesheet, thrustParticle.RectangleBox, thrustRectangle, Color.White, thrustParticle._rotation, thrustParticle._rotationOrigin, effect, depth);
+                _spriteBatch.Draw(_mainSpritesheet, thrustParticle.HitBox, thrustParticle.Shape, thrustParticle.Color, thrustParticle.Rotation, thrustParticle.RotationOrigin, thrustParticle.Effect, thrustParticle.Depth);
             }
-            foreach (Bullet bullet in gameController.ship._shipBullets)//SHIPBULLETS
+            foreach (var bullet in _gameController.Ship.ShipBullets)
             {
-                _spriteBatch.Draw(MainSpritesheet, bullet._bulletBox, bulletRectangle, Color.White, bullet._rotation, bullet._rotationOrigin, effect, depth);
+                _spriteBatch.Draw(_mainSpritesheet, bullet.HitBox, bullet.Shape, bullet.Color, bullet.Rotation, bullet.RotationOrigin, bullet.Effect, bullet.Depth);
             }
-            foreach (Asteroid Asteroid in _asteroids)//ASTEROIDS
+            foreach (var asteroid in _asteroids)
             {
-                _spriteBatch.Draw(MainSpritesheet, Asteroid._collisionBox, asteroidDrawRectangle, Color.White, 0, Asteroid._rotationOrigin, effect, depth);
-                if (Asteroid._explosion._active == true) 
+                _spriteBatch.Draw(_mainSpritesheet, asteroid.HitBox, asteroid.Shape, asteroid.Color, asteroid.Rotation, asteroid.RotationOrigin, asteroid.Effect, asteroid.Depth);
+                
+                if (asteroid.Explosion.Active)
                 {
-                    _spriteBatch.Draw(MainSpritesheet, Asteroid._explosion._rectangle, Asteroid._explosion._drawRectangle, Color.White, Asteroid._explosion._rotation, Asteroid._rotationOrigin, effect, depth);
+                    _spriteBatch.Draw(_mainSpritesheet, asteroid.Explosion.HitBox, asteroid.Explosion.Shape, asteroid.Color, asteroid.Explosion.Rotation, asteroid.RotationOrigin, asteroid.Effect, asteroid.Depth);
                 }
             }
-            foreach (Rocket rocket in gameController.UFO.rockets) 
+            foreach (var rocket in _gameController.Ufo.Rockets)
             {
-                _spriteBatch.Draw(MainSpritesheet, rocket._positionBox, rocket._drawRectangle, Color.White, rocket._rotation, rocket._rotaionOrigin, effect, depth);
+                _spriteBatch.Draw(_mainSpritesheet, rocket.HitBox, rocket.Shape, rocket.Color, rocket.Rotation, rocket.RotationOrigin, rocket.Effect, rocket.Depth);
             }
-            _spriteBatch.Draw(MainSpritesheet, gameController.UFO._rectangle, gameController.UFO._drawRectangle, Color.White);
-            if (gameController.CurrentGameState == GameController.gameState.menu ) 
-            {               
-                _spriteBatch.DrawString(Font, "Highscore:" + gameController.Highscore._score, new Vector2(164, 125), Color.White);
-                _spriteBatch.DrawString(Font, "Your Score:" + gameController.CurrentScore._score, new Vector2(164, 164), Color.White);
-                _spriteBatch.DrawString(Font, "Start? Y/N", new Vector2(164, 300), Color.White);
-            }
-            else if (gameController.CurrentGameState == GameController.gameState.firstMenu) 
+            _spriteBatch.Draw(_mainSpritesheet, _gameController.Ufo.HitBox, _gameController.Ufo.Shape, _gameController.Ufo.Color);
+
+            if (_gameController.CurrentGameState == GameState.menu)
             {
-                _spriteBatch.Draw(MainSpritesheet, titleRectangle, titleDrawRectanlge = AnimateTitleScreen(), Color.White);
-                _spriteBatch.DrawString(Font, "Author: Sivert L.V.", new Vector2 (0, 660), Color.White);
-                _spriteBatch.DrawString(Font, "Start? Y/N", new Vector2(175, 300), Color.White);
+                _spriteBatch.DrawString(_font, "High Score:" + _gameController.HighRecord.Score, new Vector2(164, 125), Color.White);
+                _spriteBatch.DrawString(_font, "Your Score:" + _gameController.CurrentRecord.Score, new Vector2(164, 164), Color.White);
+                _spriteBatch.DrawString(_font, "Start? Y/N", new Vector2(164, 300), Color.White);
             }
-            else if (gameController.CurrentGameState == GameController.gameState.inGame) 
+            else if (_gameController.CurrentGameState == GameState.firstMenu)
             {
-                _spriteBatch.DrawString(Font, "Score:" + gameController.CurrentScore._score, new Vector2(10, 10), Color.White);
+                _spriteBatch.Draw(_mainSpritesheet, _titleRectangle, AnimateTitleScreen(), Color.White);
+                _spriteBatch.DrawString(_font, "Author: Sivert L.V.", new Vector2(0, 660), Color.White);
+                _spriteBatch.DrawString(_font, "Start? Y/N", new Vector2(175, 300), Color.White);
             }
-            _spriteBatch.Draw(MainSpritesheet, gameController.ship._shipBox, shipRectangle, Color.White, gameController.ship._rotation, gameController.ship._rotationOrigin, effect, depth); //PLAYERSHIP
-                    
+            else if (_gameController.CurrentGameState == GameState.inGame)
+            {
+                _spriteBatch.DrawString(_font, "Score:" + _gameController.CurrentRecord.Score, new Vector2(10, 10), Color.White);
+            }
+            _spriteBatch.Draw(_mainSpritesheet, _gameController.Ship.HitBox, _gameController.Ship.Shape, Color.White, _gameController.Ship.Rotation, _gameController.Ship.RotationOrigin, _gameController.Ship.Effect, _gameController.Ship.Depth); //PLAYERSHIP
+
             base.Draw(gameTime);
             _spriteBatch.End();
         }
-        private Rectangle AnimateTitleScreen() 
-        {           
+        private Rectangle AnimateTitleScreen()
+        {
             _titleTime++;
-            if (_titleTime < 30) 
+            if (_titleTime < 30)
             {
-                if (_titleTime == 60)
-                {
-                    _titleTime = 0;
-                }
                 return new Rectangle(0, 71, 63, 16);
             }
-            else if (_titleTime > 30)
+
+            if (_titleTime >= 60)
             {
-                if (_titleTime == 60)
-                {
-                    _titleTime = 0;
-                }
-                return new Rectangle(0, 87, 63, 16); 
+                _titleTime = 0;
             }
-            else 
-            {
-                return new Rectangle(0, 87, 63, 16);
-            }
+
+            return new Rectangle(0, 87, 63, 16);
         }
     }
 }

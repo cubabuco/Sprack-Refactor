@@ -1,29 +1,24 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using Microsoft.Xna.Framework;
-using Sprack;
 
-namespace Sprack
+namespace Sprack.Game
 {
     //Particles shot out of the ships thrusters.
     public class ThrustParticle : Particle
     {
-        public Rectangle RectangleBox 
-        { 
-            get 
-            {
-                return new Rectangle(Convert.ToInt32(base._x), Convert.ToInt32(base._y), 16, 16);
-            } 
-        }
+        public override Rectangle HitBox =>
+            new Rectangle(Convert.ToInt32(XPosition), Convert.ToInt32(YPosition), 16, 16);
 
+        public override Vector2 RotationOrigin => RotationOriginSpin;
 
-        public ThrustParticle() 
+        private static readonly Vector2 RotationOriginSpin =
+            new Vector2(1, 1);
+
+        public ThrustParticle()
         {
-            base._spin = true;
-            base._rotationOrigin = new Vector2(1, 1);
-            base._lifeSpan = 15;
-            base._rotationSpeed = 0.1f;        
+            Spin = true;
+            LifeSpan = 15;
+            RotationSpeed = 0.1f;
         }
     }
 }

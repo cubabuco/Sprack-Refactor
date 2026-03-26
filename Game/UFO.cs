@@ -1,115 +1,112 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Diagnostics;
 using Microsoft.Xna.Framework;
 
-namespace Sprack
+namespace Sprack.Game
 {
-    public class UFO
+    public class Ufo : Sprite
     {
-        public UFO() 
+        private readonly Sprite _ship;
+        public override Rectangle Shape => 
+            Draw(_ship.XPosition, _ship.YPosition);
+        public override Rectangle HitBox =>
+            new Rectangle(Convert.ToInt32(XPosition), Convert.ToInt32(YPosition), 64, 64);
+
+        public override Vector2 RotationOrigin => RotationOriginSpin;
+
+        private static readonly Vector2 RotationOriginSpin =
+            new Vector2(0, 4);
+
+        public Ufo(Sprite ship)
         {
-            for (int i = 0; i < 4; i++) 
+            XPosition = -100;
+            YPosition = -100;
+            _ship = ship;
+            for (int i = 0; i < Rockets.Length; i++)
             {
                 Rocket rocket = new Rocket();
-                rockets[i] = rocket;
+                Rockets[i] = rocket;
             }
         }
-        public Rocket[] rockets = new Rocket[4];
-        Random random = new Random();
-        public double _x = -100, _y = -100;
-        private double _xAccelerationAmount = 0.05f;
+
+        public Rocket[] Rockets = new Rocket[4];
+        private readonly Random _random = new Random();
+        private const double XAccelerationAmount = 0.05f;
         private double _xSpeed;
-        public Rectangle _rectangle;
-        private int _spriteWidth = 16, _spriteHeight = 16;
-        public Rectangle _drawRectangle;
-        public enum State { aliveLeft, aliveRight, dead}
+        private const int SpriteWidth = 16;
+        private const int SpriteHeight = 16;
+
+
         public State CurrentState = State.dead;
-        private int frame = 0;
-        private int ticksSinceTeleport;
-        public void Spawn() 
+        
+        private int _ticksSinceTeleport;
+        
+        public void Spawn()
         {
-            _y = random.Next(75, 625);
-            _x = -64;           
-            CurrentState = State.aliveLeft;
+            YPosition = _random.Next(75, 625);
+            XPosition = -64;
+            CurrentState = State.alive;
         }
-        public void Behaviour(Bullet[] bullets, double shipX, double shipY) 
+        
+        public void Behaviour(Bullet[] bullets, double shipX, double shipY)
         {
-            frame++;
             Movement(shipX);
-            Draw(shipX, shipY);
-            _rectangle = new Rectangle(Convert.ToInt32(_x), Convert.ToInt32(_y), 64, 64);
-            
         }
-        private void Shoot(double shipX, double shipY) 
+        
+        private Rectangle Draw(double shipX, double shipY)
         {
-            Single rocketRotation = (Convert.ToSingle(_x - shipX / _y - shipY));
-        }
-        private void Die() 
-        {
-            CurrentState = State.dead;
-        }
-        private void Draw(double shipX, double shipY) 
-        {
-            if (shipX > _x + 8) 
+            if (shipX > XPosition + 8)
             {
-                if (shipY < _y + 8 ) 
+                if (shipY < YPosition + 8)
                 {
-                    _drawRectangle = new Rectangle(32, 105, _spriteWidth, _spriteHeight );
-                }
-                else 
-                {
-                    _drawRectangle = new Rectangle(0, 105, _spriteWidth, _spriteHeight);
-                }
-            }
-            else 
-            {
-                if (shipY < _y + 8)
-                {
-                    _drawRectangle = new Rectangle(48, 105, _spriteWidth, _spriteHeight);
-                }
-                else
-                {
-                    _drawRectangle = new Rectangle(16, 105, _spriteWidth, _spriteHeight);
-                }
-            }           
-        }
-        private void Movement(double shipX) 
-        {
-            if (shipX > _x) 
-            {
-                if (_xSpeed < 3.5f) 
-                {
-                    _xSpeed += _xAccelerationAmount;
-                }
-            }
-            else if (shipX < _x) 
-            {
-                if (_xSpeed > -3.5f) 
-                {
-                    _xSpeed -= _xAccelerationAmount;
-                }
-            }
-            _x += _xSpeed;
-            Teleport();
-            ticksSinceTeleport++;            
-        }
-        private void Teleport() 
-        {
-            if (ticksSinceTeleport > 60) 
-            {
-                if (_x > 700)
-                {
-                    _x = -64;
-                    ticksSinceTeleport = 0;
-                }
-                else if (_x + 64 < 0)
-                {
-                    _x = 700;
-                    ticksSinceTeleport = 0;
+                    return new Rectangle(32, 105, SpriteWidth, SpriteHeight);
                 }
 
+                return new Rectangle(0, 105, SpriteWidth, SpriteHeight);
+            }
+
+            if (shipY < YPosition + 8)
+            {
+                return new Rectangle(48, 105, SpriteWidth, SpriteHeight);
+            }
+
+            return new Rectangle(16, 105, SpriteWidth, SpriteHeight);
+        }
+        
+        private void Movement(double shipX)
+        {
+            if (shipX > XPosition)
+            {
+                if (_xSpeed < 3.5f)
+                {
+                    _xSpeed += XAccelerationAmount;
+                }
+            }
+            else if (shipX < XPosition)
+            {
+                if (_xSpeed > -3.5f)
+                {
+                    _xSpeed -= XAccelerationAmount;
+                }
+            }
+            XPosition += _xSpeed;
+            Teleport();
+            _ticksSinceTeleport++;
+        }
+
+        private void Teleport()
+        {
+            if (_ticksSinceTeleport > 60)
+            {
+                if (XPosition > 700)
+                {
+                    XPosition = -64;
+                    _ticksSinceTeleport = 0;
+                }
+                else if (XPosition + 64 < 0)
+                {
+                    XPosition = 700;
+                    _ticksSinceTeleport = 0;
+                }
             }
         }
     }
