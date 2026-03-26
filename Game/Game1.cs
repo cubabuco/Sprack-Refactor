@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -17,6 +19,7 @@ namespace Sprack.Game
         private readonly Star[] _stars = new Star[100];
         private readonly GameController _gameController = new GameController();
         private readonly Random _random = new Random();
+        private readonly List<Sprite> _sprites = new List<Sprite>(400); 
 
         public Game1()
         {
@@ -41,6 +44,14 @@ namespace Sprack.Game
                     YPosition = j * 7 + _random.Next(0, 10)
                 };
             }
+
+            _sprites.AddRange(_asteroids);
+            _sprites.AddRange(_asteroids.Select(a => a.Explosion));
+            _sprites.AddRange(_stars);
+            _sprites.AddRange(_gameController.Ship.ThrustParticles);
+            _sprites.AddRange(_gameController.Ship.ShipBullets);
+            _sprites.AddRange(_gameController.Ufo.Rockets);
+            _sprites.Add(_gameController.Ship);
         }
 
         protected override void LoadContent()
@@ -60,51 +71,31 @@ namespace Sprack.Game
             _spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.Default, RasterizerState.CullCounterClockwise);
             GraphicsDevice.Clear(Color.Black);
 
-            foreach (var star in _stars)
+            foreach (var sprite in _sprites)
             {
-                _spriteBatch.Draw(_mainSpritesheet, star.HitBox, star.Shape, star.Color, star.Rotation, star.RotationOrigin, star.Effect, star.Depth);
-            }
-            foreach (var thrustParticle in _gameController.Ship.ThrustParticles)
-            {
-                _spriteBatch.Draw(_mainSpritesheet, thrustParticle.HitBox, thrustParticle.Shape, thrustParticle.Color, thrustParticle.Rotation, thrustParticle.RotationOrigin, thrustParticle.Effect, thrustParticle.Depth);
-            }
-            foreach (var bullet in _gameController.Ship.ShipBullets)
-            {
-                _spriteBatch.Draw(_mainSpritesheet, bullet.HitBox, bullet.Shape, bullet.Color, bullet.Rotation, bullet.RotationOrigin, bullet.Effect, bullet.Depth);
-            }
-            foreach (var asteroid in _asteroids)
-            {
-                _spriteBatch.Draw(_mainSpritesheet, asteroid.HitBox, asteroid.Shape, asteroid.Color, asteroid.Rotation, asteroid.RotationOrigin, asteroid.Effect, asteroid.Depth);
-                
-                if (asteroid.Explosion.Active)
-                {
-                    _spriteBatch.Draw(_mainSpritesheet, asteroid.Explosion.HitBox, asteroid.Explosion.Shape, asteroid.Color, asteroid.Explosion.Rotation, asteroid.RotationOrigin, asteroid.Effect, asteroid.Depth);
-                }
-            }
-            foreach (var rocket in _gameController.Ufo.Rockets)
-            {
-                _spriteBatch.Draw(_mainSpritesheet, rocket.HitBox, rocket.Shape, rocket.Color, rocket.Rotation, rocket.RotationOrigin, rocket.Effect, rocket.Depth);
-            }
-            _spriteBatch.Draw(_mainSpritesheet, _gameController.Ufo.HitBox, _gameController.Ufo.Shape, _gameController.Ufo.Color);
+                if(sprite is Explosion { Active: false })
+                    continue;
 
-            if (_gameController.CurrentGameState == GameState.menu)
-            {
-                _spriteBatch.DrawString(_font, "High Score:" + _gameController.HighRecord.Score, new Vector2(164, 125), Color.White);
-                _spriteBatch.DrawString(_font, "Your Score:" + _gameController.CurrentRecord.Score, new Vector2(164, 164), Color.White);
-                _spriteBatch.DrawString(_font, "Start? Y/N", new Vector2(164, 300), Color.White);
+                _spriteBatch.Draw(_mainSpritesheet, sprite.HitBox, sprite.Shape, sprite.Color, sprite.Rotation, sprite.RotationOrigin, sprite.Effect, sprite.Depth);
             }
-            else if (_gameController.CurrentGameState == GameState.firstMenu)
-            {
-                _spriteBatch.Draw(_mainSpritesheet, _titleRectangle, AnimateTitleScreen(), Color.White);
-                _spriteBatch.DrawString(_font, "Author: Sivert L.V.", new Vector2(0, 660), Color.White);
-                _spriteBatch.DrawString(_font, "Start? Y/N", new Vector2(175, 300), Color.White);
-            }
-            else if (_gameController.CurrentGameState == GameState.inGame)
-            {
-                _spriteBatch.DrawString(_font, "Score:" + _gameController.CurrentRecord.Score, new Vector2(10, 10), Color.White);
-            }
-            _spriteBatch.Draw(_mainSpritesheet, _gameController.Ship.HitBox, _gameController.Ship.Shape, Color.White, _gameController.Ship.Rotation, _gameController.Ship.RotationOrigin, _gameController.Ship.Effect, _gameController.Ship.Depth); //PLAYERSHIP
 
+            switch (_gameController.CurrentGameState)
+            {
+                case GameState.menu:
+                    _spriteBatch.DrawString(_font, "High Score:" + _gameController.HighRecord.Score, new Vector2(164, 125), Color.White);
+                    _spriteBatch.DrawString(_font, "Your Score:" + _gameController.CurrentRecord.Score, new Vector2(164, 164), Color.White);
+                    _spriteBatch.DrawString(_font, "Start? Y/N", new Vector2(164, 300), Color.White);
+                break;
+                case GameState.firstMenu:
+                    _spriteBatch.Draw(_mainSpritesheet, _titleRectangle, AnimateTitleScreen(), Color.White);
+                    _spriteBatch.DrawString(_font, "Author: Sivert L.V.", new Vector2(0, 660), Color.White);
+                    _spriteBatch.DrawString(_font, "Start? Y/N", new Vector2(175, 300), Color.White);
+                break;
+                case GameState.inGame:
+                    _spriteBatch.DrawString(_font, "Score:" + _gameController.CurrentRecord.Score, new Vector2(10, 10), Color.White);
+                break;
+            }
+            
             base.Draw(gameTime);
             _spriteBatch.End();
         }
